@@ -1,0 +1,35 @@
+{
+  "description": "Cold-start quick-fire round. format=single: Allow -> selected, Decline -> rejected_all, Not sure -> unsure. role feeds the archetype (game/archetype.py).",
+  "scenarios": [
+    { "scenario_id": "quiz_nav_service", "format": "single", "role": "benign",
+      "setting": { "service_category": "navigation", "narrative_id": "quiz_1", "framing": "neutral" },
+      "requester": { "name": "Waypoint", "portrait": "waypoint" }, "background": "city_street",
+      "intro": "Quick one: a maps app wants your location to give you directions.",
+      "alternatives": [
+        { "id": "a", "pitch": "Turn-by-turn directions", "data": "location.precise", "recipient": "first_party", "purpose": "service", "retention": "session" } ] },
+    { "scenario_id": "quiz_fit_ads", "format": "single", "role": "risky",
+      "setting": { "service_category": "fitness", "narrative_id": "quiz_2", "framing": "neutral" },
+      "requester": { "name": "Pulse", "portrait": "pulse" }, "background": "gym",
+      "intro": "A fitness app wants to share your workouts with advertisers.",
+      "alternatives": [
+        { "id": "a", "pitch": "Ads matched to your training", "data": "health", "recipient": "third_party.advertiser", "purpose": "advertising.personalised", "retention": "long" } ] },
+    { "scenario_id": "quiz_shop_analytics", "format": "single", "role": "benign",
+      "setting": { "service_category": "shopping", "narrative_id": "quiz_3", "framing": "neutral" },
+      "requester": { "name": "Cartly", "portrait": "cartly" }, "background": "market",
+      "intro": "A shopping app wants a contractor to measure how people use its checkout.",
+      "alternatives": [
+        { "id": "a", "pitch": "Helps them fix a clunky checkout", "data": "financial.purchases", "recipient": "processor", "purpose": "analytics", "retention": "short" } ] },
+    { "scenario_id": "quiz_social_sale", "format": "single", "role": "risky",
+      "setting": { "service_category": "social_media", "narrative_id": "quiz_4", "framing": "neutral" },
+      "requester": { "name": "Chatter", "portrait": "chatter" }, "background": "plaza",
+      "intro": "A social app wants to sell your friend list to a data broker.",
+      "alternatives": [
+        { "id": "a", "pitch": "Keeps the app free", "data": "social", "recipient": "third_party.data_broker", "purpose": "sale", "retention": "indefinite" } ] },
+    { "scenario_id": "quiz_voice_ai", "format": "single", "role": "risky",
+      "setting": { "service_category": "smart_home", "narrative_id": "quiz_5", "framing": "neutral" },
+      "requester": { "name": "Hearth", "portrait": "hearth" }, "background": "living_room",
+      "intro": "A smart speaker wants to send your voice recordings to another company to train AI.",
+      "alternatives": [
+        { "id": "a", "pitch": "Helps future assistants understand accents", "data": "communications", "recipient": "third_party", "purpose": "research.ai_training", "retention": "long" } ] }
+  ]
+}

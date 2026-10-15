@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/privacy-contract/v0/observation.schema.json",
+  "title": "Observation",
+  "description": "One immutable record of a user's choice. Written by the game (one per round) or by the enforcement dashboard (a user correction). Stored append-only in observations.jsonl; models are always rebuilt from these records.",
+  "$ref": "common.schema.json#/$defs/envelope",
+  "properties": {
+    "kind": { "const": "observation" },
+    "source": {
+      "$ref": "common.schema.json#/$defs/term",
+      "description": "Where the choice came from: game, runtime_correction, import.",
+      "default": "game"
+    },
+    "session_id": { "$ref": "common.schema.json#/$defs/id" },
+    "round": { "type": "integer", "minimum": 0, "description": "Round number within the session." },
+    "request_id": { "$ref": "common.schema.json#/$defs/id", "description": "The scenario_request this round answered, if any. Links model uncertainty to the question asked." },
+    "scenario": {
+      "type": "object",
+      "required": ["scenario_id", "format", "alternatives"],
+      "properties": {
+        "scenario_id": { "$ref": "common.schema.json#/$defs/id", "description": "Identifier of the scenario template or generated scenario." },
+        "format": {
+          "$ref": "common.schema.json#/$defs/term",
+          "description": "single = accept or reject one option; pairwise = pick one of two; choice = pick one of n. New formats can be added without a schema change."
+        },
+        "setting": {
+          "type": "object",
+          "description": "Narrative context shown to the player. Not scored directly but kept so context effects can be studied later.",
+          "properties": {
+            "service_category": { "$ref": "common.schema.json#/$defs/term", "description": "e.g. navigation, fitness, social_media, shopping." },
+            "narrative_id": { "type": "string", "description": "Which story, level or card art was shown." },
+            "framing": { "$ref": "common.schema.json#/$defs/term", "description": "e.g. neutral, gain, loss. Useful for studying choice-architecture effects." },
+            "ext": { "$ref": "common.schema.json#/$defs/ext" }
+          },
+          "additionalProperties": false
+        },
+        "alternatives": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One option, fully described in the shared privacy dimensions.",
+            "$ref": "common.schema.json#/$defs/privacy_context_fields",
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+            },
+            "required": ["id"],
+            "unevaluatedProperties": false
+          }
+        },
+        "ext": { "$ref": "common.schema.json#/$defs/ext" }
+      },
+      "additionalProperties": false
+    },
+    "response": {
+      "type": "object",
+      "required": ["outcome"],
+      "properties": {
+        "outcome": {
+          "enum": ["selected", "rejected_all", "unsure"],
+          "description": "selected = picked one alternative (for a single-option scenario this means accepted); rejected_all = refused every option; unsure = abstained."
+        },
+        "choice": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "id of the selected alternative. Required when outcome is selected." },
+        "response_time_ms": { "type": "integer", "minimum": 0 },
+        "replaces": { "$ref": "common.schema.json#/$defs/id", "description": "If this observation corrects an earlier one, its id. Records are never edited in place." },
+        "ext": { "$ref": "common.schema.json#/$defs/ext" }
+      },
+      "additionalProperties": false,
+      "if": { "properties": { "outcome": { "const": "selected" } } },
+      "then": { "required": ["choice"] },
+      "else": { "not": { "required": ["choice"] } }
+    }
+  },
+  "required": ["scenario", "response"],
+  "unevaluatedProperties": false
+}

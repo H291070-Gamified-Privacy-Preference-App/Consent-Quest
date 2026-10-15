@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/privacy-contract/v0/profile.schema.json",
+  "title": "Profile",
+  "description": "A snapshot of one user's learned preference model. Derived data: it can always be regenerated from observations, so its inner shape is deliberately loose to let modelling approaches change.",
+  "$ref": "common.schema.json#/$defs/envelope",
+  "properties": {
+    "kind": { "const": "profile" },
+    "model": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "examples": ["logistic_bayes", "population_average", "shared_default"] },
+        "version": { "type": "string" },
+        "params": { "type": "object", "description": "Model-specific hyper-parameters, free-form." }
+      },
+      "additionalProperties": false
+    },
+    "trained_on": {
+      "type": "object",
+      "required": ["observation_count"],
+      "properties": {
+        "observation_count": { "type": "integer", "minimum": 0 },
+        "last_observation_id": { "$ref": "common.schema.json#/$defs/id" },
+        "vocabulary_version": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "bias": { "type": "number", "description": "Baseline tendency to allow (intercept)." },
+    "features": {
+      "type": "object",
+      "description": "Feature key -> estimate. Keys are dimension.term (purpose.advertising) or an interaction joined by '*' (data.location*purpose.advertising).",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_.]*(\\*[a-z][a-z0-9_]*\\.[a-z][a-z0-9_.]*)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["weight"],
+        "properties": {
+          "weight": { "type": "number" },
+          "confidence": { "$ref": "common.schema.json#/$defs/confidence" },
+          "std": { "type": "number", "minimum": 0, "description": "Posterior standard deviation, if the model has one." },
+          "n": { "type": "integer", "minimum": 0, "description": "Number of observations that involved this feature." }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["model", "trained_on", "features"],
+  "unevaluatedProperties": false
+}

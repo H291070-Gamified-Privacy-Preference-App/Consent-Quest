@@ -1,0 +1,109 @@
+{
+  "level_id": "edu_01_free_flashlight",
+  "title": "The Free Flashlight",
+  "teaches": ["data", "recipient", "purpose", "retention", "inference", "data_minimisation", "purpose_limitation"],
+  "start_bg": "academy",
+  "vars": { "profit": 0, "exposure": 0, "iq": 0 },
+  "characters": {
+    "kit":   { "name": "Kit",   "portrait": "kit" },
+    "vex":   { "name": "Vex",   "portrait": "vex" },
+    "sam":   { "name": "Sam",   "portrait": "sam" },
+    "phone": { "name": "BrightBeam", "portrait": "brightbeam" }
+  },
+  "nodes": [
+    { "type": "say", "speaker": "kit", "bg": "academy",
+      "text": "Welcome to the Academy! I'm Kit. Before you hand your data to anyone, you should know what's actually inside a data deal." },
+    { "type": "say", "speaker": "kit",
+      "text": "Every cookie banner and every permission pop-up boils down to the same four questions." },
+    { "type": "reveal", "speaker": "kit",
+      "prompt": "Select each card to see the four questions.",
+      "items": [
+        { "label": "WHAT is collected?", "detail": "Which data, and how exact it is. Your GPS position says far more than the city you're in." },
+        { "label": "WHO receives it?", "detail": "The app itself, a contractor working for the app, or an unrelated company you've never heard of." },
+        { "label": "WHY is it used?", "detail": "Making the app work is very different from selling ads, selling the data, or training AI." },
+        { "label": "HOW LONG is it kept?", "detail": "Only while you use the app, 30 days, or forever. Old data piles up into a life story." }
+      ] },
+    { "type": "say", "speaker": "kit",
+      "text": "These are easier to understand once you've seen both sides of the deal. So tonight, you're going undercover." },
+
+    { "type": "say", "speaker": "vex", "bg": "broker_office", "hud": { "profit": "Broker profit ($k)" },
+      "text": "Welcome to Shadowmart Data Co. We don't make apps. We buy what apps collect." },
+    { "type": "say", "speaker": "vex",
+      "text": "Our partner BrightBeam is a free flashlight app. Two million installs. Guess what its code sends us every five minutes?" },
+    { "type": "lesson",
+      "title": "Incoming feed: BrightBeam",
+      "body": "WHAT: exact GPS location + device ID, every 5 minutes\nWHO: Shadowmart Data Co. (a third party, not the app)\nWHY: \"to improve our services\"\nHOW LONG: not stated" },
+    { "type": "say", "speaker": "kit",
+      "text": "A flashlight needs a light bulb. It doesn't need your location. That mismatch is the first red flag." },
+    { "type": "choice", "speaker": "vex",
+      "prompt": "Right, rookie. How do we turn these location trails into money?",
+      "options": [
+        { "text": "Sell them to car insurers", "set": { "profit": 40 },
+          "feedback": "Lovely. Insurers pay well to know who drives at 2am. The user agreed to 'improving services', not to higher premiums." },
+        { "text": "Build ad profiles and sell audience segments", "set": { "profit": 25 },
+          "feedback": "Classic. 'Visits a gym 4 times a week, lives near a fertility clinic' is a premium segment. And every buyer can resell it." },
+        { "text": "Delete it - a flashlight doesn't need it", "set": { "iq": 1 },
+          "feedback": "...Are you lost? Fine. You just did what privacy law calls data minimisation. Doesn't pay my rent, though." }
+      ] },
+    { "type": "say", "speaker": "kit",
+      "text": "Notice how the WHY changed. Data collected by a flashlight ended up priced for insurers or advertisers. That's called purpose creep." },
+    { "type": "choice", "speaker": "vex",
+      "prompt": "Next. How long do we keep it?",
+      "options": [
+        { "text": "30 days, then delete", "set": { "profit": 5, "iq": 1 },
+          "feedback": "Fresh data only. Less to lose in a breach... and less to sell. Hmph." },
+        { "text": "Forever. Storage is cheap.", "set": { "profit": 30 },
+          "feedback": "Now you're thinking like us. Five years of pings shows where someone lives, works, worships and sleeps." }
+      ] },
+    { "type": "say", "speaker": "vex",
+      "text": "Let me show you why old data is gold. Here's one user's week." },
+    { "type": "reveal", "speaker": "vex", "bg": "map_city",
+      "prompt": "Select each location ping to see what it gives away.",
+      "items": [
+        { "label": "23:00-07:00, same street, every night", "detail": "Their home address." },
+        { "label": "09:00-18:00 weekdays, an office tower", "detail": "Their employer and working hours." },
+        { "label": "Tuesdays 17:30, an oncology clinic", "detail": "A possible serious illness. Health is a special category of data under most privacy laws." },
+        { "label": "Fridays 13:00, a mosque", "detail": "Their religion - another special category." },
+        { "label": "Saturday, a flat across town until 03:00", "detail": "Their relationships. None of these facts were ever shared. They were inferred." }
+      ] },
+    { "type": "lesson",
+      "title": "Lesson: inference",
+      "body": "Nobody collected this person's health or religion. Shadowmart collected location, kept it long enough, and the sensitive facts fell out.\n\nThat's why WHAT and HOW LONG matter together: a harmless-looking data point becomes revealing when it is exact and kept for years." },
+    { "type": "say", "speaker": "vex",
+      "text": "Good haul tonight: ${profit}k. Now get out there and download a flashlight like a normal person." },
+
+    { "type": "say", "speaker": "kit", "bg": "bedroom", "hud": { "exposure": "Your exposure" },
+      "text": "Switch sides. You're Sam now. There's a power cut, it's pitch black, and you've just installed BrightBeam." },
+    { "type": "say", "speaker": "sam",
+      "text": "I just need some light. Come on, come on..." },
+    { "type": "choice", "speaker": "phone",
+      "prompt": "\"BrightBeam\" would like to use your location.",
+      "options": [
+        { "text": "Allow all the time", "set": { "exposure": 3 }, "feedback_speaker": "kit",
+          "feedback": "Every five minutes, from your pocket, forever. That's the exact feed you just sold as Vex." },
+        { "text": "Allow only while using the app", "set": { "exposure": 1 }, "feedback_speaker": "kit",
+          "feedback": "Better - the feed stops when the app is closed. But the flashlight still doesn't need it at all." },
+        { "text": "Don't allow", "set": { "iq": 1 }, "feedback_speaker": "kit",
+          "feedback": "And... the flashlight still works. If an app works fine without a permission, it never needed it." }
+      ] },
+    { "type": "say", "speaker": "kit",
+      "text": "A permission pop-up only covers WHAT. WHO, WHY and HOW LONG are in the privacy policy, and in the rights the law gives you." },
+    { "type": "toggle", "speaker": "kit", "max": 2,
+      "prompt": "Pick the TWO protections you'd demand from BrightBeam. Each one breaks part of Vex's plan.",
+      "options": [
+        { "text": "No sharing with other companies", "set": { "iq": 1 },
+          "feedback": "this cuts WHO. Shadowmart never receives the feed, so the insurer and ad deals are dead." },
+        { "text": "Delete my data after 30 days", "set": { "iq": 1 },
+          "feedback": "this cuts HOW LONG. No five-year history means far fewer inferences about home, health or religion." },
+        { "text": "Use it only to run the flashlight", "set": { "iq": 1 },
+          "feedback": "this cuts WHY. That's purpose limitation: selling or profiling would break the app's own promise." },
+        { "text": "A button to download my data",
+          "feedback": "this lets you see what was collected. Useful, but on its own it doesn't stop anything being sold." }
+      ],
+      "after": "There's no single right answer. Some people are fine with ads if an app is free. The point is that you choose, knowing what you're choosing." },
+    { "type": "lesson",
+      "title": "Level complete: The Free Flashlight",
+      "body": "Privacy IQ: {iq} / 5\nAs the broker you earned ${profit}k. As Sam, your exposure ended at {exposure}.\n\nWHAT - which data, and how exact\nWHO - the app, its contractor, or a stranger\nWHY - the service, or ads, sale, AI training\nHOW LONG - while you use it, 30 days, or forever\n\nNext: play the Preference Game to find your own lines." },
+    { "type": "end" }
+  ]
+}

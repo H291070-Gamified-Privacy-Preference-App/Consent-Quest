@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/privacy-contract/v0/common.schema.json",
+  "title": "Shared definitions for the privacy-preference contract",
+  "description": "Building blocks reused by every document type. Term values are short codes defined in vocabulary.json, which maps each one to W3C DPV v2.0 concepts.",
+  "$defs": {
+    "schema_version": {
+      "description": "Semantic version of the contract this document follows. MAJOR = breaking, MINOR = additive, PATCH = clarification.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "id": {
+      "description": "Opaque identifier. A prefix such as obs_, req_, det_, dec_ or prof_ is recommended but not required.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "timestamp": {
+      "description": "RFC 3339 date-time, UTC recommended.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "term": {
+      "description": "A vocabulary code. Lower snake_case segments joined by dots express hierarchy (location.precise is narrower than location). 'unknown' is always valid. Codes are checked against vocabulary.json by the lint step, not by this schema, so new terms do not require a schema change.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$",
+      "maxLength": 96
+    },
+    "confidence": {
+      "description": "Probability-like value in [0, 1].",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "iso_duration": {
+      "description": "ISO 8601 duration, e.g. P30D, PT1H.",
+      "type": "string",
+      "pattern": "^P(?!$)(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+(\\.\\d+)?S)?)?$"
+    },
+    "ext": {
+      "description": "Free-form extension slot. Anything experimental goes here first; fields that prove useful are promoted into the schema in a MINOR release.",
+      "type": "object"
+    },
+    "dimension": {
+      "description": "Name of a privacy dimension. The four core dimensions are data, recipient, purpose and retention; optional ones are precision and processing.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "privacy_context_fields": {
+      "description": "The four core dimensions plus optional qualifiers. Open (not closed) so that other objects can extend it with allOf.",
+      "type": "object",
+      "required": ["data", "recipient", "purpose", "retention"],
+      "properties": {
+        "data": { "$ref": "#/$defs/term", "description": "Personal-data category, e.g. location.precise. Maps to dpv:hasPersonalData / pd: terms." },
+        "recipient": { "$ref": "#/$defs/term", "description": "Who receives the data, e.g. first_party, third_party. Maps to dpv:hasRecipient." },
+        "purpose": { "$ref": "#/$defs/term", "description": "Why it is processed, e.g. service, advertising.personalised. Maps to dpv:hasPurpose." },
+        "retention": { "$ref": "#/$defs/term", "description": "Retention bucket: session, short, long, indefinite, until_withdrawn, unknown. Maps to dpv:hasStorageCondition durations." },
+        "precision": { "$ref": "#/$defs/term", "description": "Granularity of the data: exact, approximate, coarse, aggregated. Omitted means exact." },
+        "processing": { "$ref": "#/$defs/term", "description": "Optional operation, e.g. collect, share, profile. Maps to dpv:hasProcessing." },
+        "retention_period": { "$ref": "#/$defs/iso_duration", "description": "Exact retention period when known; the bucket in 'retention' is still required." },
+        "recipient_name": { "type": "string", "maxLength": 200, "description": "Display name of the recipient organisation, e.g. AdX Inc." },
+        "recipient_domain": { "type": "string", "maxLength": 253, "description": "Registrable domain of the recipient, e.g. adx.net." },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    },
+    "privacy_context": {
+      "description": "A closed privacy description: the shared language between game, model, detector and enforcement.",
+      "$ref": "#/$defs/privacy_context_fields",
+      "unevaluatedProperties": false
+    },
+    "envelope": {
+      "description": "Fields every top-level document carries.",
+      "type": "object",
+      "required": ["schema_version", "kind", "id", "subject_id", "created_at"],
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/schema_version" },
+        "kind": { "type": "string", "description": "Document type: observation, scenario_request, detection, decision or profile." },
+        "id": { "$ref": "#/$defs/id" },
+        "subject_id": { "$ref": "#/$defs/id", "description": "Pseudonymous identifier of the one user this document belongs to. Never a real name or email." },
+        "created_at": { "$ref": "#/$defs/timestamp" },
+        "producer": {
+          "type": "object",
+          "description": "Component and build that wrote the document, for debugging and replay.",
+          "properties": {
+            "component": { "type": "string", "examples": ["game", "model", "detector", "enforcer"] },
+            "version": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "ext": { "$ref": "#/$defs/ext" }
+      }
+    }
+  }
+}

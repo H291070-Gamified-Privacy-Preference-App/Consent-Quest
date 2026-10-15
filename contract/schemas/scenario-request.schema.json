@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/privacy-contract/v0/scenario-request.schema.json",
+  "title": "Scenario request",
+  "description": "Sent by the model to the game: which part of the user's profile is still uncertain, and what the next scenario should probe. The game is free to choose how to dramatise it.",
+  "$ref": "common.schema.json#/$defs/envelope",
+  "properties": {
+    "kind": { "const": "scenario_request" },
+    "session_id": { "$ref": "common.schema.json#/$defs/id" },
+    "status": {
+      "enum": ["continue", "done"],
+      "description": "done = the model is confident enough and the game may end or switch to free play."
+    },
+    "reason": {
+      "$ref": "common.schema.json#/$defs/term",
+      "description": "Why this request was made: uncertainty, coverage_gap (detector saw an unseen combination), consistency_check, warm_up."
+    },
+    "targets": {
+      "type": "array",
+      "description": "Features the model wants clarified, most important first.",
+      "items": {
+        "type": "object",
+        "required": ["dimension", "term"],
+        "properties": {
+          "dimension": { "$ref": "common.schema.json#/$defs/dimension" },
+          "term": { "$ref": "common.schema.json#/$defs/term" },
+          "current_confidence": { "$ref": "common.schema.json#/$defs/confidence" },
+          "ext": { "$ref": "common.schema.json#/$defs/ext" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "description": "Optional guidance on the scenario's shape.",
+      "properties": {
+        "fixed": {
+          "type": "object",
+          "description": "Dimensions that should be held constant across alternatives (dimension -> term).",
+          "propertyNames": { "$ref": "common.schema.json#/$defs/dimension" },
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/term" }
+        },
+        "vary": {
+          "type": "array",
+          "description": "Dimensions that should differ between alternatives.",
+          "items": { "$ref": "common.schema.json#/$defs/dimension" },
+          "uniqueItems": true
+        },
+        "format": { "$ref": "common.schema.json#/$defs/term" },
+        "ext": { "$ref": "common.schema.json#/$defs/ext" }
+      },
+      "additionalProperties": false
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "profile_id": { "$ref": "common.schema.json#/$defs/id" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["session_id", "status"],
+  "if": { "properties": { "status": { "const": "continue" } } },
+  "then": { "required": ["targets"], "properties": { "targets": { "minItems": 1 } } },
+  "unevaluatedProperties": false
+}

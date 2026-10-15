@@ -1,0 +1,100 @@
+{
+  "description": "Hand-written pairwise deals for the Data Bazaar. Each pair varies one to three dimensions so choices are informative. Optional alternative ext.incentive records the perk offered, for later study of incentive effects.",
+  "scenarios": [
+    { "scenario_id": "scn_nav_ai", "format": "pairwise",
+      "setting": { "service_category": "navigation", "narrative_id": "late_for_dinner", "framing": "neutral" },
+      "requester": { "name": "Waypoint", "portrait": "waypoint" }, "background": "city_street",
+      "intro": "You're late for dinner in a city you don't know. Waypoint can route you, but it offers two deals.",
+      "alternatives": [
+        { "id": "a", "pitch": "Standard routing, nothing extra.", "data": "location.precise", "recipient": "first_party", "purpose": "service", "retention": "session" },
+        { "id": "b", "pitch": "Live traffic predictions, free forever.", "data": "location.precise", "recipient": "third_party", "purpose": "research.ai_training", "retention": "indefinite", "ext": { "incentive": "premium_feature" } } ] },
+
+    { "scenario_id": "scn_fit_coach", "format": "pairwise",
+      "setting": { "service_category": "fitness", "narrative_id": "marathon_prep", "framing": "neutral" },
+      "requester": { "name": "Pulse", "portrait": "pulse" }, "background": "gym",
+      "intro": "You're training for your first 10k. Pulse can unlock personal coaching two ways.",
+      "alternatives": [
+        { "id": "a", "pitch": "Coaching built only from your own data.", "data": "health", "recipient": "first_party", "purpose": "personalisation", "retention": "long" },
+        { "id": "b", "pitch": "Coaching plus 20% off running gear.", "data": "health", "recipient": "third_party.advertiser", "purpose": "advertising.personalised", "retention": "long", "ext": { "incentive": "discount" } } ] },
+
+    { "scenario_id": "scn_shop_cashback", "format": "pairwise",
+      "setting": { "service_category": "shopping", "narrative_id": "weekly_groceries", "framing": "neutral" },
+      "requester": { "name": "Cartly", "portrait": "cartly" }, "background": "market",
+      "intro": "Cartly wants to remember everything you buy.",
+      "alternatives": [
+        { "id": "a", "pitch": "Better product suggestions.", "data": "financial.purchases", "recipient": "first_party", "purpose": "personalisation.recommendations", "retention": "long" },
+        { "id": "b", "pitch": "5% cashback on every order.", "data": "financial.purchases", "recipient": "third_party.data_broker", "purpose": "sale", "retention": "indefinite", "ext": { "incentive": "cashback" } } ] },
+
+    { "scenario_id": "scn_social_contacts", "format": "pairwise",
+      "setting": { "service_category": "social_media", "narrative_id": "new_account", "framing": "neutral" },
+      "requester": { "name": "Chatter", "portrait": "chatter" }, "background": "plaza",
+      "intro": "You've just joined Chatter. It wants your contacts to find your friends.",
+      "alternatives": [
+        { "id": "a", "pitch": "Match friends once, then forget the list.", "data": "social", "recipient": "first_party", "purpose": "service", "retention": "session" },
+        { "id": "b", "pitch": "Keep syncing so we can suggest people over time.", "data": "social", "recipient": "first_party", "purpose": "marketing", "retention": "indefinite" } ] },
+
+    { "scenario_id": "scn_voice_training", "format": "pairwise",
+      "setting": { "service_category": "smart_home", "narrative_id": "new_speaker", "framing": "neutral" },
+      "requester": { "name": "Hearth", "portrait": "hearth" }, "background": "living_room",
+      "intro": "Your new Hearth speaker is setting up. It asks what happens to your voice commands.",
+      "alternatives": [
+        { "id": "a", "pitch": "Processed, then thrown away.", "data": "communications", "recipient": "first_party", "purpose": "service", "retention": "session" },
+        { "id": "b", "pitch": "Kept by a contractor to improve recognition; you get new features early.", "data": "communications", "recipient": "processor", "purpose": "research.ai_training", "retention": "long", "ext": { "incentive": "early_access" } } ] },
+
+    { "scenario_id": "scn_news_paywall", "format": "pairwise",
+      "setting": { "service_category": "news", "narrative_id": "paywall", "framing": "neutral" },
+      "requester": { "name": "Daily Byte", "portrait": "dailybyte" }, "background": "cafe",
+      "intro": "You hit a paywall halfway through an article. Daily Byte offers two ways in.",
+      "alternatives": [
+        { "id": "a", "pitch": "Subscribe; we only count page views.", "data": "browsing.history", "recipient": "first_party", "purpose": "analytics", "retention": "short", "ext": { "incentive": "none_paid" } },
+        { "id": "b", "pitch": "Read free, with ads tailored to your reading.", "data": "browsing.history", "recipient": "third_party.advertiser", "purpose": "advertising.personalised", "retention": "long", "ext": { "incentive": "free_access" } } ] },
+
+    { "scenario_id": "scn_weather_precision", "format": "pairwise",
+      "setting": { "service_category": "weather", "narrative_id": "storm_warning", "framing": "neutral" },
+      "requester": { "name": "Skyline", "portrait": "skyline" }, "background": "rooftop",
+      "intro": "A storm is coming. Skyline offers alerts for where you are.",
+      "alternatives": [
+        { "id": "a", "pitch": "City-level alerts; ad partners also see your city.", "data": "location", "precision": "approximate", "recipient": "third_party.advertiser", "purpose": "advertising", "retention": "short" },
+        { "id": "b", "pitch": "Street-level alerts; only Skyline sees where you are.", "data": "location.precise", "precision": "exact", "recipient": "first_party", "purpose": "service", "retention": "short" } ] },
+
+    { "scenario_id": "scn_dating_verify", "format": "pairwise",
+      "setting": { "service_category": "dating", "narrative_id": "verify_profile", "framing": "neutral" },
+      "requester": { "name": "Spark", "portrait": "spark" }, "background": "cafe_night",
+      "intro": "Spark wants to check you're a real person before you can match.",
+      "alternatives": [
+        { "id": "a", "pitch": "Quick face scan by a verification company, deleted after 30 days.", "data": "biometric", "recipient": "processor", "purpose": "security.fraud_prevention", "retention": "short" },
+        { "id": "b", "pitch": "Verify with your phone number, kept until you delete your account.", "data": "contact.phone", "recipient": "first_party", "purpose": "security.fraud_prevention", "retention": "until_withdrawn" } ] },
+
+    { "scenario_id": "scn_bank_offers", "format": "pairwise",
+      "setting": { "service_category": "banking", "narrative_id": "savings_account", "framing": "neutral" },
+      "requester": { "name": "Vaultly", "portrait": "vaultly" }, "background": "bank",
+      "intro": "You're opening a savings account with Vaultly.",
+      "alternatives": [
+        { "id": "a", "pitch": "Standard rate. Transactions used only to spot fraud.", "data": "financial", "recipient": "first_party", "purpose": "security.fraud_prevention", "retention": "long" },
+        { "id": "b", "pitch": "+0.5% interest if partners can pitch you offers.", "data": "financial", "recipient": "third_party", "purpose": "marketing", "retention": "long", "ext": { "incentive": "higher_interest" } } ] },
+
+    { "scenario_id": "scn_game_ads", "format": "pairwise",
+      "setting": { "service_category": "gaming", "narrative_id": "free_game", "framing": "neutral" },
+      "requester": { "name": "PixelQuest", "portrait": "pixelquest" }, "background": "arcade",
+      "intro": "PixelQuest is free to play. It has to pay for itself somehow.",
+      "alternatives": [
+        { "id": "a", "pitch": "Free with ads from an ad network.", "data": "identifier.device", "recipient": "third_party.advertiser", "purpose": "advertising", "retention": "short" },
+        { "id": "b", "pitch": "Free, no ads; we study how everyone plays.", "data": "identifier.device", "recipient": "first_party", "purpose": "analytics", "retention": "long" } ] },
+
+    { "scenario_id": "scn_clinic_research", "format": "pairwise",
+      "setting": { "service_category": "health", "narrative_id": "clinic_booking", "framing": "neutral" },
+      "requester": { "name": "MediBook", "portrait": "medibook" }, "background": "clinic",
+      "intro": "You're booking a check-up through MediBook.",
+      "alternatives": [
+        { "id": "a", "pitch": "Records kept for your care until you ask us to delete them.", "data": "health", "recipient": "first_party", "purpose": "service", "retention": "until_withdrawn" },
+        { "id": "b", "pitch": "Records also shared with a university study; your check-up is free.", "data": "health", "recipient": "third_party", "purpose": "research", "retention": "indefinite", "ext": { "incentive": "free_service" } } ] },
+
+    { "scenario_id": "scn_ride_fares", "format": "pairwise",
+      "setting": { "service_category": "transport", "narrative_id": "late_ride", "framing": "neutral" },
+      "requester": { "name": "Zoom Ride", "portrait": "zoomride" }, "background": "street_night",
+      "intro": "It's late and you need a ride home.",
+      "alternatives": [
+        { "id": "a", "pitch": "Normal fare. Trip data deleted after 30 days.", "data": "location.precise", "recipient": "first_party", "purpose": "service", "retention": "short" },
+        { "id": "b", "pitch": "10% cheaper if a partner analyses your trips for a year.", "data": "location.precise", "recipient": "processor", "purpose": "analytics", "retention": "long", "ext": { "incentive": "discount" } } ] }
+  ]
+}
