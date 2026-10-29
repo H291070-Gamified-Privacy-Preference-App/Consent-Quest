@@ -23,111 +23,111 @@
         "a": "Daily Byte keeps you signed in while you read, then forgets it."
       }
     },
-    "tut_02_anchor_invasive": {
-      "requester": {
-        "name": "Pulse",
-        "portrait": "pulse"
-      },
-      "background": "gym",
-      "intro": "Pulse tracks your runs and heart rate.",
-      "pitches": {
-        "a": "Pulse sells your health data to a data broker, who keeps it for good."
-      }
-    },
-    "tut_03_recipient_navigation": {
-      "requester": {
-        "name": "Waypoint",
-        "portrait": "waypoint"
-      },
-      "background": "city_street",
-      "intro": "Waypoint can route you across town, two ways.",
-      "pitches": {
-        "a": "Waypoint works out the route itself.",
-        "b": "A partner company works out the route."
-      }
-    },
-    "tut_04_purpose_fitness": {
-      "requester": {
-        "name": "Pulse",
-        "portrait": "pulse"
-      },
-      "background": "gym",
-      "intro": "Pulse wants your workout data. Two deals.",
-      "pitches": {
-        "a": "Pulse uses your workouts to choose the ads you see.",
-        "b": "Pulse uses your workouts to coach you."
-      }
-    },
-    "tut_05_retention_messaging": {
-      "requester": {
-        "name": "Chatter",
-        "portrait": "chatter"
-      },
-      "background": "plaza",
-      "intro": "Chatter can store your messages two ways.",
-      "pitches": {
-        "a": "Messages are deleted when the chat closes.",
-        "b": "Messages are kept, so you can search old chats."
-      }
-    },
-    "tut_06_data_weather": {
-      "requester": {
-        "name": "Skyline",
-        "portrait": "skyline"
-      },
-      "background": "rooftop",
-      "intro": "Skyline gives you the weather. Two deals.",
-      "pitches": {
-        "a": "Skyline uses your exact location for street-level forecasts.",
-        "b": "Skyline uses only an ID for your phone, not where you are."
-      }
-    },
-    "tut_07_recipient_shopping": {
+    "tut_02_anchor_broker": {
       "requester": {
         "name": "Cartly",
         "portrait": "cartly"
       },
       "background": "market",
-      "intro": "Cartly can suggest deals from what you buy.",
+      "intro": "You browse Cartly for a new jacket.",
       "pitches": {
-        "a": "A partner company picks your deals from what you buy.",
-        "b": "Cartly picks your deals from what you buy."
+        "a": "Cartly lets a data broker put a tracking cookie on you. The broker sells your profile and keeps it for good."
       }
     },
-    "tut_08_purpose_social": {
+    "tut_03_recipient_news_stats": {
+      "requester": {
+        "name": "Daily Byte",
+        "portrait": "dailybyte"
+      },
+      "background": "cafe",
+      "intro": "Daily Byte wants to count which articles you read, two ways.",
+      "pitches": {
+        "a": "Daily Byte counts the visits itself.",
+        "b": "An outside analytics company counts the visits for Daily Byte."
+      }
+    },
+    "tut_04_purpose_social_login": {
       "requester": {
         "name": "Chatter",
         "portrait": "chatter"
       },
       "background": "plaza",
-      "intro": "Chatter wants your friend list. Two deals.",
+      "intro": "A shop lets you sign in with your Chatter account.",
       "pitches": {
-        "a": "Chatter uses your friend list to run the app.",
-        "b": "Chatter uses your friend list to choose ads."
+        "a": "Chatter uses your sign-in only to log you in.",
+        "b": "Chatter also uses your sign-in to show you ads."
       }
     },
-    "tut_09_retention_streaming": {
+    "tut_05_retention_video_stats": {
       "requester": {
         "name": "Reelbox",
         "portrait": "reelbox"
       },
       "background": "living_room",
-      "intro": "Reelbox recommends shows from what you watch.",
+      "intro": "An outside analytics company counts plays on Reelbox with a cookie.",
       "pitches": {
-        "a": "Reelbox keeps your watch history to recommend shows.",
-        "b": "Reelbox forgets your watch history when you close it."
+        "a": "The cookie is deleted when you leave.",
+        "b": "The cookie stays on your device for years."
       }
     },
-    "tut_10_data_travel": {
+    "tut_06_data_weather_widget": {
       "requester": {
-        "name": "Zoom Ride",
+        "name": "Skyline",
+        "portrait": "skyline"
+      },
+      "background": "rooftop",
+      "intro": "A news page shows a Skyline weather widget.",
+      "pitches": {
+        "a": "The widget gets your exact location.",
+        "b": "The widget gets a random ID, not your location."
+      }
+    },
+    "tut_07_recipient_shop_chat": {
+      "requester": {
+        "name": "Cartly",
+        "portrait": "cartly"
+      },
+      "background": "market",
+      "intro": "You ask Cartly's help chat about a late order. It needs your email.",
+      "pitches": {
+        "a": "An outside chat company runs the help chat and gets your email.",
+        "b": "Cartly runs the help chat itself."
+      }
+    },
+    "tut_08_purpose_video_embed": {
+      "requester": {
+        "name": "Reelbox",
+        "portrait": "reelbox"
+      },
+      "background": "living_room",
+      "intro": "A news article has a Reelbox video in it. Reelbox learns which page you are on.",
+      "pitches": {
+        "a": "Reelbox uses the page to choose ads for you.",
+        "b": "Reelbox uses the page only to play the video."
+      }
+    },
+    "tut_09_retention_map_widget": {
+      "requester": {
+        "name": "Zoomride",
         "portrait": "zoomride"
       },
       "background": "city_street",
-      "intro": "Zoom Ride measures app use with a contractor.",
+      "intro": "A restaurant page shows a Zoomride map. Zoomride gets your city.",
       "pitches": {
-        "a": "The contractor gets an ID for your phone.",
-        "b": "The contractor gets your exact location."
+        "a": "Zoomride keeps your city for years.",
+        "b": "Zoomride forgets your city when you leave."
+      }
+    },
+    "tut_10_data_delivery_estimate": {
+      "requester": {
+        "name": "Waypoint",
+        "portrait": "waypoint"
+      },
+      "background": "city_street",
+      "intro": "Cartly shows a delivery time from Waypoint.",
+      "pitches": {
+        "a": "Waypoint gets a random ID, not your location.",
+        "b": "Waypoint gets your exact location."
       }
     }
   }
