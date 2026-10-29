@@ -13,9 +13,9 @@ import wave
 import pygame
 
 from .assets import find
-from .settings import MUSIC_VOLUME, ROOT, SFX_VOLUME
+from .settings import CACHE_DIR, MUSIC_VOLUME, SFX_VOLUME
 
-CACHE = ROOT / ".cache" / "audio"
+CACHE = CACHE_DIR / "audio"
 
 missing = {}
 _ok = False

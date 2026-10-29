@@ -1,0 +1,62 @@
+name: Build ConsentQuest.exe
+
+# Builds the Windows .exe on GitHub's servers.
+#   - Every push to main and every pull request: build, smoke-test, attach the
+#     .exe to the run as an artifact (Actions tab -> the run -> Artifacts).
+#   - A tag like v0.2.0: also publish a GitHub Release with the .exe attached.
+#   - Or start it by hand from the Actions tab.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install -r requirements.txt pyinstaller
+
+      - name: Check content and contract
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          python tools/autoplay.py shift --seed 1
+          python tools/validate.py
+
+      - name: Build
+        run: python -m PyInstaller --noconfirm ConsentQuest.spec
+
+      - name: Smoke test the .exe
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        shell: bash
+        run: |
+          ./dist/ConsentQuest.exe --smoke-test
+          cat dist/output/smoke_test.txt || { echo "::error::the .exe did not finish its smoke test"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ConsentQuest-windows
+          path: dist/ConsentQuest.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: gh release create "${GITHUB_REF_NAME}" dist/ConsentQuest.exe --title "Consent Quest ${GITHUB_REF_NAME}" --generate-notes

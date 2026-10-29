@@ -31,3 +31,10 @@ Thumbs.db
 assets_local/
 .cache/
 shots/
+
+# Play data (kept locally; a sample is in examples/sample_session/)
+output/
+
+# PyInstaller build output
+build/
+dist/

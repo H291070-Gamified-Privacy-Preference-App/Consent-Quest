@@ -1,11 +1,21 @@
 """Global constants. Everything tunable for the prototype lives here."""
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+if getattr(sys, "frozen", False):
+    # Running as ConsentQuest.exe (PyInstaller). Bundled, read-only files are
+    # unpacked to sys._MEIPASS; anything the player writes or adds goes next
+    # to the .exe so it survives between runs.
+    ROOT = Path(sys._MEIPASS)
+    APP_DIR = Path(sys.executable).resolve().parent
+else:
+    ROOT = APP_DIR = Path(__file__).resolve().parent.parent
+
 CONTENT_DIR = ROOT / "content"
-ASSET_DIRS = [ROOT / "assets_local", ROOT / "assets"]  # first match wins; assets_local is git-ignored
-OUTPUT_DIR = ROOT / "output"
 CONTRACT_DIR = ROOT / "contract"
+ASSET_DIRS = [APP_DIR / "assets_local", ROOT / "assets"]  # first match wins; assets_local is git-ignored
+OUTPUT_DIR = APP_DIR / "output"
+CACHE_DIR = APP_DIR / ".cache"
 
 # The game draws on a small canvas and scales it up with nearest-neighbour,
 # so everything (including placeholders) comes out pixelated.

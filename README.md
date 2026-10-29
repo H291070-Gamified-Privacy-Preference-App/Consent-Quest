@@ -10,6 +10,10 @@ A pixel-art game with three modes:
 
 ## Run
 
+**As an app (Windows):** double-click `build_exe.bat` once. It builds `dist\ConsentQuest.exe`, which you can copy anywhere and double-click. Everything (content, fonts, contract) is inside the .exe; it creates `output\`, `.cache\` and reads an optional `assets_local\` next to itself. GitHub also builds it on every push to `main` (Actions tab → run → Artifacts) and publishes a Release for tags like `v0.2.0`.
+
+**From source:**
+
 ```bash
 pip install -r requirements.txt
 python main.py
@@ -71,6 +75,8 @@ output/
   missing_assets.txt            placeholders used in the last run
 ```
 
+`output/` is git-ignored (every playthrough would change it). A sample v0.2 Gatekeeper session is kept in `examples/sample_session/`.
+
 ```bash
 python tools/validate.py                                   # latest session
 python contract/validate.py output/ses_*/observations.jsonl  # the contract's own validator
@@ -92,12 +98,15 @@ Placeholders everywhere: pixel art, chiptune music and sound effects. See **`ASS
 python tools/autoplay.py shift --shots shots/                         # bot plays all 3 days, saves screenshots
 python tools/autoplay.py education --chapter level2.json --shots shots/
 python tools/autoplay.py calibrate
+python main.py --smoke-test        # opens every mode briefly; writes output/smoke_test.txt (also works on the .exe)
 ```
 
 ## Structure
 
 ```
-main.py                    entry point and flags
+main.py                    entry point, flags, --smoke-test
+ConsentQuest.spec          PyInstaller build for the .exe (build_exe.bat runs it)
+.github/workflows/         build-exe.yml: Windows build + smoke test on GitHub
 game/
   app.py                   window, 640x360 canvas scaled 2x, main loop
   settings.py              canvas size, palette, versions
@@ -116,4 +125,5 @@ content/
   calibration/             scenarios.json (Calibrate bank)
 contract/                  privacy-contract v0.2.0 export
 tools/                     validate.py, autoplay.py
+examples/sample_session/   one Gatekeeper run (observations + profile)
 ```
