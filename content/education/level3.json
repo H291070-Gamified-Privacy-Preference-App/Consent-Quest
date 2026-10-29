@@ -1,0 +1,97 @@
+{
+  "level_id": "edu_03_listening_speaker",
+  "title": "The Listening Speaker",
+  "tagline": "Label voice clips for AI, then help Grandma clean up her speaker.",
+  "teaches": ["special_categories", "ai_training", "human_review", "processor_vs_third_party", "right_of_access", "right_to_erasure", "retention_settings"],
+  "start_bg": "academy",
+  "music": "school",
+  "vars": { "profit": 0, "exposure": 0, "iq": 0 },
+  "characters": {
+    "kit":    { "name": "Kit",    "face": "kit", "sprite": "kit", "voice": 1.0 },
+    "vex":    { "name": "Vex",    "face": "vex", "sprite": "vex", "voice": 0.75 },
+    "sam":    { "name": "Sam",    "face": "sam", "sprite": "sam", "voice": 1.15 },
+    "grandma": { "name": "Grandma", "face": "grandma", "sprite": "grandma", "voice": 0.7 },
+    "hearth": { "name": "Hearth", "face": "hearth", "sprite": "hearth", "voice": 0.8 }
+  },
+  "nodes": [
+    { "type": "say", "speaker": "kit", "bg": "academy",
+      "text": "Last chapter! Today: the data you hand over just by speaking." },
+    { "type": "say", "speaker": "kit",
+      "text": "Smart speakers listen for a wake word. But what happens to the recordings, and who hears them?" },
+
+    { "type": "say", "speaker": "vex", "bg": "voxlab", "music": "shady", "hud": { "profit": "VoxLab profit ($k)" },
+      "text": "Welcome to my new side business, VoxLab! Hearth pays us to label its users' voice clips, so its AI learns to understand people." },
+    { "type": "say", "speaker": "vex",
+      "text": "That makes us a contractor. In privacy terms, a 'processor'. Put your headphones on, there's a queue." },
+    { "type": "reveal", "speaker": "vex",
+      "prompt": "Select each clip to listen and label it.",
+      "items": [
+        { "label": "Clip 1: 'Hey Hearth, set a pasta timer'", "detail": "A normal command. This is what the AI is meant to learn from." },
+        { "label": "Clip 2: two people arguing, no command", "detail": "Recorded by mistake. The speaker heard something like 'Hey Hearth' and woke up. Nobody meant to share this." },
+        { "label": "Clip 3: 'Remind me to take my insulin'", "detail": "Health information. Health is a special category of data with extra protection." },
+        { "label": "Clip 4: a child asking for a song", "detail": "A child's voice. Children's data gets extra protection in most privacy laws." },
+        { "label": "Clip 5: someone reading out their address", "detail": "Their home address, now on a stranger's laptop at VoxLab." }
+      ] },
+    { "type": "lesson",
+      "title": "Lesson: human review",
+      "body": "AI training sounds automatic, but people often listen to the recordings to check them. That's what you just did.\n\nVoice can reveal health, age, mood and where someone is from. Mistaken recordings capture moments nobody chose to share.\n\nSo 'help improve our AI' can mean 'a stranger may hear this'." },
+    { "type": "choice", "speaker": "vex",
+      "prompt": "What do we do with the argument clip? Nobody asked Hearth to record it.",
+      "options": [
+        { "text": "Keep it. More training data!", "set": { "profit": 20 },
+          "feedback": "Profitable. The couple will never know it exists." },
+        { "text": "Delete it and flag the false wake-up", "set": { "iq": 1 },
+          "feedback": "Boring, but right. Data nobody meant to give shouldn't be used at all." },
+        { "text": "Share the funny bits in the team chat", "set": { "profit": 5 },
+          "feedback": "Ha! Er... that's how these stories end up in the news." }
+      ] },
+    { "type": "choice", "speaker": "vex",
+      "prompt": "Big idea: a toy company wants children's voices. Can VoxLab sell them Hearth's clips?",
+      "options": [
+        { "text": "Sure, they're on our servers", "set": { "profit": 50 },
+          "feedback": "...Sadly, no. A processor may only use data the way the client tells it to. Selling it would make us a third party with no right to it." },
+        { "text": "No. We only work for Hearth", "set": { "iq": 1 },
+          "feedback": "Correct, annoyingly. A processor is bound by its contract. Using the data for anything else breaks the law and the contract." }
+      ] },
+    { "type": "lesson",
+      "title": "Lesson: processor or third party?",
+      "body": "A PROCESSOR (contractor) handles data on behalf of the app, only as instructed. Think of a cloud host or a labelling company.\n\nA THIRD PARTY is another company using the data for its own purposes, like an advertiser or a data broker.\n\nThat's why the request slips in the Gatekeeper game tell these two apart under WHO GETS IT." },
+    { "type": "say", "speaker": "vex",
+      "text": "VoxLab made ${profit}k this week. Go and visit your grandmother or something." },
+
+    { "type": "say", "speaker": "kit", "bg": "living_room", "music": "school", "hud": { "exposure": "Grandma's exposure" },
+      "set": { "exposure": 3 },
+      "text": "You're Sam again, visiting Grandma. Her Hearth speaker has been on the shelf for three years, with every setting left at default." },
+    { "type": "say", "speaker": "grandma",
+      "text": "Oh, it's wonderful, dear. It plays my radio and reminds me about my tablets. Why would it keep anything?" },
+    { "type": "say", "speaker": "kit",
+      "text": "Good question! You have the right to ask a company for a copy of the data it holds on you. It's called a data access request." },
+    { "type": "reveal", "speaker": "hearth",
+      "prompt": "Your data download is ready. Select each folder.",
+      "items": [
+        { "label": "voice_recordings/ (4,312 files)", "detail": "Every command for three years. Default setting: keep forever." },
+        { "label": "inferred_profile.txt", "detail": "Estimated age 75-80. Accent: Scottish. Lives alone: likely." },
+        { "label": "reminders.csv", "detail": "'Blood pressure tablets, 8am' every day. Health data again." },
+        { "label": "guests/", "detail": "Recordings of visitors' voices too. Including Sam's." }
+      ] },
+    { "type": "toggle", "speaker": "kit", "max": 2,
+      "prompt": "Pick TWO changes to make with Grandma.",
+      "options": [
+        { "text": "Delete all past recordings", "set": { "exposure": -1, "iq": 1 },
+          "feedback": "this cuts HOW LONG. That's the right to erasure: three years of history, gone." },
+        { "text": "Turn off 'Help improve Hearth'", "set": { "exposure": -1, "iq": 1 },
+          "feedback": "this cuts WHY. Recordings are used to run the speaker, not to train AI, and VoxLab never hears them." },
+        { "text": "Auto-delete recordings after 3 months", "set": { "exposure": -1, "iq": 1 },
+          "feedback": "this limits HOW LONG from now on. Old data stops piling up." },
+        { "text": "Press mute when guests visit", "set": { "exposure": -1 },
+          "feedback": "this cuts WHAT, for guests at least. Handy, but easy to forget." }
+      ],
+      "after": "Grandma keeps her radio and her reminders. The speaker still works. It just remembers less." },
+    { "type": "say", "speaker": "grandma",
+      "text": "Well! I'll tell the girls at bridge club. Half of them have one of these." },
+    { "type": "lesson",
+      "title": "Chapter complete: The Listening Speaker",
+      "body": "Privacy IQ: {iq} / 4\nVoxLab earned ${profit}k. Grandma's exposure ended at {exposure}.\n\nSPECIAL CATEGORIES - health, biometrics, children: extra protection\nHUMAN REVIEW - 'improve our AI' can mean people listen\nPROCESSOR vs THIRD PARTY - working for the app, or for itself\nACCESS - ask what a company holds on you\nERASURE + RETENTION - delete the past, limit the future\n\nYou've finished the Academy! Try a shift at the Data Gate." },
+    { "type": "end" }
+  ]
+}

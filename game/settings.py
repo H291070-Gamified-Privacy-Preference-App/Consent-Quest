@@ -3,37 +3,37 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content"
-ASSET_DIR = ROOT / "assets"
+ASSET_DIRS = [ROOT / "assets_local", ROOT / "assets"]  # first match wins; assets_local is git-ignored
 OUTPUT_DIR = ROOT / "output"
 CONTRACT_DIR = ROOT / "contract"
 
-WIDTH, HEIGHT = 1280, 720
+# The game draws on a small canvas and scales it up with nearest-neighbour,
+# so everything (including placeholders) comes out pixelated.
+W, H = 640, 360
+SCALE = 2
 FPS = 60
 TITLE = "Consent Quest (prototype)"
 
-GAME_VERSION = "0.1.0"
-SCHEMA_VERSION = "0.1.0"  # contract version the game writes
+GAME_VERSION = "0.2.0"
+SCHEMA_VERSION = "0.2.0"  # contract version the game writes
 
-# Extraction mode
-MAIN_ROUNDS = 12          # pairwise rounds after the sorting quiz
-TEXT_SPEED = 55           # typewriter characters per second
-ANSWER_PAUSE = 0.35       # seconds between answering and the next round
+TEXT_SPEED = 40           # typewriter characters per second
+MUSIC_VOLUME = 0.45
+SFX_VOLUME = 0.7
 
-COLORS = {
-    "bg": (18, 22, 38),
-    "panel": (28, 34, 58),
-    "panel_light": (44, 52, 84),
-    "text": (232, 236, 245),
-    "muted": (150, 160, 185),
-    "accent": (255, 196, 87),
-    "accent2": (110, 200, 255),
-    "button": (52, 62, 98),
-    "button_hover": (74, 88, 138),
-    "button_sel": (110, 92, 48),
-    "button_border": (120, 135, 190),
-    "disabled": (40, 44, 60),
-    "card": (242, 238, 228),
-    "card_text": (32, 34, 44),
-    "card_muted": (100, 100, 115),
-    "good": (120, 210, 150),
+# Undertale-like palette: black, white, one warm highlight.
+C = {
+    "bg": (0, 0, 0),
+    "white": (255, 255, 255),
+    "grey": (150, 150, 160),
+    "dark": (40, 40, 52),
+    "yellow": (255, 230, 70),
+    "orange": (255, 150, 40),
+    "red": (230, 60, 60),
+    "green": (90, 220, 120),
+    "blue": (90, 170, 255),
+    "paper": (238, 226, 196),
+    "paper_dark": (196, 180, 146),
+    "ink": (40, 30, 30),
+    "ink_soft": (110, 92, 80),
 }

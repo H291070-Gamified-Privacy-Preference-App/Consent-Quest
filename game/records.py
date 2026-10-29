@@ -1,11 +1,11 @@
-"""Writes contract documents (schema v0.1.0).
+"""Writes contract documents (schema v0.2.0).
 
-observations.jsonl  one observation per answered round, appended immediately
+observations.jsonl  one observation per decision, appended immediately
 profile.json        written at the end of a session by a simple tally model
 
 The tally model is a placeholder so the game can show results and produce a
-valid profile. The real preference model consumes observations.jsonl and
-replaces it; observations are the source of truth.
+valid profile. The real preference model reads observations.jsonl instead;
+observations are the source of truth.
 """
 import json
 import secrets
@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from . import vocab
 from .settings import GAME_VERSION, OUTPUT_DIR, SCHEMA_VERSION
 
-ALT_KEYS = {"id", "data", "recipient", "purpose", "retention", "precision", "processing",
+ALT_KEYS = {"id", "origin", "data", "recipient", "purpose", "retention", "precision", "processing",
             "retention_period", "recipient_name", "recipient_domain", "ext"}
 SETTING_KEYS = {"service_category", "narrative_id", "framing", "ext"}
 PRODUCER = {"component": "game", "version": GAME_VERSION}
@@ -36,22 +36,23 @@ def subject_id():
     return sid
 
 
-def to_schema_scenario(content, ext=None):
-    """Strip presentation fields (pitch, intro, art) from a content scenario."""
+def to_schema_scenario(content, ext=None, elicitation=None):
+    """Keep only contract fields; presentation fields (labels, lines, art) are dropped."""
     out = {"scenario_id": content["scenario_id"], "format": content["format"]}
+    if elicitation:
+        out["elicitation"] = elicitation
     if content.get("setting"):
         out["setting"] = {k: v for k, v in content["setting"].items() if k in SETTING_KEYS}
-    out["alternatives"] = [{k: v for k, v in a.items() if k in ALT_KEYS}
-                           for a in content["alternatives"]]
+    out["alternatives"] = [{k: v for k, v in a.items() if k in ALT_KEYS} for a in content["alternatives"]]
     if ext:
         out["ext"] = ext
     return out
 
 
 class SessionRecorder:
-    def __init__(self):
+    def __init__(self, prefix="ses"):
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.session_id = f"ses_{stamp}_{secrets.token_hex(2)}"
+        self.session_id = f"{prefix}_{stamp}_{secrets.token_hex(2)}"
         self.subject_id = subject_id()
         self.dir = OUTPUT_DIR / self.session_id
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -60,37 +61,38 @@ class SessionRecorder:
         self.observations = []
 
     def record(self, content_scenario, outcome, choice=None, response_time_ms=None,
-               scenario_ext=None, request_id=None):
+               scenario_ext=None, elicitation=None, replaces=None, request_id=None):
         rnd = len(self.observations)
         response = {"outcome": outcome}
         if outcome == "selected":
             response["choice"] = choice
         if response_time_ms is not None:
-            response["response_time_ms"] = int(response_time_ms)
+            response["response_time_ms"] = max(0, int(response_time_ms))
+        if replaces:
+            response["replaces"] = replaces
         doc = {
             "schema_version": SCHEMA_VERSION,
             "kind": "observation",
-            "id": f"obs_{self.session_id[4:]}_{rnd:03d}",
+            "id": f"obs_{self.session_id.split('_', 1)[1]}_{rnd:03d}",
             "subject_id": self.subject_id,
             "created_at": now(),
             "producer": PRODUCER,
             "source": "game",
             "session_id": self.session_id,
             "round": rnd,
-            "scenario": to_schema_scenario(content_scenario, scenario_ext),
+            "scenario": to_schema_scenario(content_scenario, scenario_ext, elicitation),
             "response": response,
         }
         if request_id:
             doc["request_id"] = request_id
-        with self.obs_path.open("a", encoding="utf-8") as f:  # append-only, flushed per round
+        with self.obs_path.open("a", encoding="utf-8") as f:  # append-only, written per decision
             f.write(json.dumps(doc, ensure_ascii=False) + "\n")
         self.observations.append(doc)
         return doc
 
-    def write_profile(self, archetype=None):
+    def write_profile(self, extra_ext=None):
         profile = tally_profile(self.observations, self.subject_id, self.session_id)
-        if archetype:
-            profile["ext"]["archetype"] = archetype
+        profile["ext"].update(extra_ext or {})
         self.profile_path.write_text(json.dumps(profile, indent=2, ensure_ascii=False))
         return profile
 
@@ -110,12 +112,19 @@ def features_of(alt):
     return feats
 
 
+def current_observations(observations):
+    """Drop observations that a later one replaces (revisions)."""
+    replaced = {o["response"].get("replaces") for o in observations}
+    return [o for o in observations if o["id"] not in replaced]
+
+
 def tally_profile(observations, subject, session_id):
     """+1 for features of what was chosen, -1 for what was turned down.
-    In a pairwise round only the features that differ between offers count."""
+    With several alternatives only the features that differ count."""
+    obs = current_observations(observations)
     score, n = defaultdict(float), defaultdict(int)
     counts = {"selected": 0, "rejected_all": 0, "unsure": 0}
-    for ob in observations:
+    for ob in obs:
         alts = ob["scenario"]["alternatives"]
         resp = ob["response"]
         counts[resp["outcome"]] += 1
@@ -128,11 +137,8 @@ def tally_profile(observations, subject, session_id):
                 n[f] += 1
             continue
         chosen = fsets[resp["choice"]]
-        others = set().union(*(s for k, s in fsets.items() if k != resp["choice"]))
-        if len(alts) == 1:
-            pos, neg = chosen, set()
-        else:
-            pos, neg = chosen - others, others - chosen
+        others = set().union(*(s for k, s in fsets.items() if k != resp["choice"])) if len(alts) > 1 else set()
+        pos, neg = (chosen, set()) if len(alts) == 1 else (chosen - others, others - chosen)
         for f in pos:
             score[f] += 1
             n[f] += 1
@@ -146,16 +152,17 @@ def tally_profile(observations, subject, session_id):
     return {
         "schema_version": SCHEMA_VERSION,
         "kind": "profile",
-        "id": f"prof_{session_id[4:]}",
+        "id": f"prof_{session_id.split('_', 1)[1]}",
         "subject_id": subject,
         "created_at": now(),
         "producer": PRODUCER,
-        "model": {"name": "tally_baseline", "version": "0.1.0",
-                  "params": {"confidence": "n/(n+3)", "parents_included": True}},
+        "model": {"name": "tally_baseline", "version": "0.2.0",
+                  "params": {"confidence": "n/(n+3)", "parents_included": True, "revisions": "latest_wins"}},
         "trained_on": {"observation_count": len(observations),
                        **({"last_observation_id": observations[-1]["id"]} if observations else {}),
                        "vocabulary_version": vocab.VERSION},
         "bias": round((counts["selected"] - counts["rejected_all"]) / decisive, 3) if decisive else 0.0,
         "features": features,
-        "ext": {"session_id": session_id, "outcome_counts": counts},
+        "ext": {"session_id": session_id, "outcome_counts": counts,
+                "observations_used": len(obs)},
     }

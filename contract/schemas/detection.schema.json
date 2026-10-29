@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/privacy-contract/v0/detection.schema.json",
+  "title": "Detection",
+  "description": "Written by the traffic detector for one outgoing request. Describes the request in the same privacy dimensions used by game scenarios. Stores the parameter names that carried data, never the values themselves.",
+  "$ref": "common.schema.json#/$defs/envelope",
+  "properties": {
+    "kind": { "const": "detection" },
+    "request": {
+      "type": "object",
+      "required": ["host", "page_origin", "third_party"],
+      "properties": {
+        "method": { "type": "string", "examples": ["GET", "POST"] },
+        "host": { "type": "string", "maxLength": 253, "description": "Destination host, e.g. adx.net." },
+        "path": { "type": "string", "maxLength": 2048, "description": "Path only, query string removed." },
+        "page_origin": { "type": "string", "maxLength": 253, "description": "Top-level page the request was made from." },
+        "third_party": { "type": "boolean" },
+        "resource_type": { "$ref": "common.schema.json#/$defs/term", "description": "e.g. xhr, image, script, beacon." },
+        "client": { "$ref": "common.schema.json#/$defs/term", "description": "browser or agent.", "default": "browser" },
+        "ext": { "$ref": "common.schema.json#/$defs/ext" }
+      },
+      "additionalProperties": false
+    },
+    "context": {
+      "description": "The request described in shared dimensions. Use 'unknown' for anything the detector could not establish.",
+      "$ref": "common.schema.json#/$defs/privacy_context"
+    },
+    "field_confidence": {
+      "type": "object",
+      "description": "Detector confidence per dimension (dimension -> 0..1).",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/dimension" },
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/confidence" }
+    },
+    "data_locations": {
+      "type": "array",
+      "description": "Where in the request each data item was found, so enforcement can block or rewrite it.",
+      "items": {
+        "type": "object",
+        "required": ["where", "key", "data"],
+        "properties": {
+          "where": { "enum": ["query", "body", "header", "cookie", "path"] },
+          "key": { "type": "string", "maxLength": 256, "description": "Parameter, header or cookie name, e.g. lat." },
+          "data": { "$ref": "common.schema.json#/$defs/term" },
+          "precision": { "$ref": "common.schema.json#/$defs/term" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "description": "How each conclusion was reached, for the explanation dashboard.",
+      "items": {
+        "type": "object",
+        "required": ["method"],
+        "properties": {
+          "method": { "$ref": "common.schema.json#/$defs/term", "description": "tracker_radar, classifier, form_seed_match, heuristic." },
+          "detail": { "type": "string", "maxLength": 500 },
+          "source_label": { "type": "string", "description": "Raw label from the source, e.g. the Tracker Radar category 'Advertising'." },
+          "confidence": { "$ref": "common.schema.json#/$defs/confidence" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["request", "context"],
+  "unevaluatedProperties": false
+}

@@ -62,9 +62,10 @@ def docs(path):
 
 def main(args):
     if not args:
-        sessions = sorted((ROOT / "output").glob("ses_*"))
+        sessions = sorted((p.parent for p in (ROOT / "output").glob("*/observations.jsonl")),
+                          key=lambda d: d.stat().st_mtime)
         if not sessions:
-            print("No sessions in output/. Play the preference game first.")
+            print("No sessions in output/. Play a shift (or Calibrate) first.")
             return 1
         args = [str(p) for p in sorted(sessions[-1].glob("*.json*"))]
         print(f"Validating {sessions[-1].name}")

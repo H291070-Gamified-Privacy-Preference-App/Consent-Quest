@@ -26,3 +26,8 @@ venv/
 
 .DS_Store
 Thumbs.db
+
+# Local-only assets (art you can't publish), generated audio cache, bot screenshots
+assets_local/
+.cache/
+shots/

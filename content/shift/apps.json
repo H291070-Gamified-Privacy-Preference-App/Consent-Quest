@@ -1,0 +1,30 @@
+{
+  "description": "Apps that come to the gate. sprite/face fall back to placeholders named after the id. voice = text-blip pitch.",
+  "apps": {
+    "waypoint":   { "name": "Waypoint",   "category": "navigation",   "blurb": "Maps and turn-by-turn directions.", "voice": 1.1 },
+    "pulse":      { "name": "Pulse",      "category": "fitness",      "blurb": "Tracks your runs and heart rate.", "voice": 1.3 },
+    "skyline":    { "name": "Skyline",    "category": "weather",      "blurb": "Weather forecasts and storm alerts.", "voice": 0.9 },
+    "dailybyte":  { "name": "Daily Byte", "category": "news",         "blurb": "Today's news. Three free articles a day.", "voice": 1.0 },
+    "brightbeam": { "name": "BrightBeam", "category": "utilities",    "blurb": "A flashlight. That's it.", "voice": 1.5 },
+    "chatter":    { "name": "Chatter",    "category": "social_media", "blurb": "Chat with friends, share posts.", "voice": 1.2 },
+    "cartly":     { "name": "Cartly",     "category": "shopping",     "blurb": "Groceries delivered to your door.", "voice": 1.05 },
+    "hearth":     { "name": "Hearth",     "category": "smart_home",   "blurb": "Smart speaker. Plays music, sets timers.", "voice": 0.8 },
+    "spark":      { "name": "Spark",      "category": "dating",       "blurb": "Meet people nearby.", "voice": 1.25 },
+    "pixelquest": { "name": "PixelQuest", "category": "gaming",       "blurb": "Free puzzle game. Very addictive.", "voice": 1.4 },
+    "vaultly":    { "name": "Vaultly",    "category": "banking",      "blurb": "Your bank, in your pocket.", "voice": 0.85 },
+    "medibook":   { "name": "MediBook",   "category": "health",       "blurb": "Book doctor visits, see test results.", "voice": 0.95 },
+    "zoomride":   { "name": "Zoom Ride",  "category": "transport",    "blurb": "Rides across town, day or night.", "voice": 1.15 },
+    "snapfilter": { "name": "SnapFilter", "category": "photo",        "blurb": "Funny face filters for your selfies.", "voice": 1.35 }
+  },
+  "people": {
+    "kit":       { "name": "Kit",   "voice": 1.0 },
+    "you":       { "name": "You",   "voice": 1.0 },
+    "juno":      { "name": "Juno",  "voice": 1.2 },
+    "mo":        { "name": "Mo",    "voice": 0.9 },
+    "barista":   { "name": "Barista", "voice": 1.1 },
+    "surveyor":  { "name": "Surveyor", "voice": 0.95 },
+    "host":      { "name": "Festival Host", "voice": 1.3 },
+    "reception": { "name": "Receptionist", "voice": 1.05 },
+    "phone":     { "name": "Your phone", "voice": 1.6 }
+  }
+}

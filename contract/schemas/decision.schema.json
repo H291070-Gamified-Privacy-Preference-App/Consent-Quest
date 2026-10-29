@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/privacy-contract/v0/decision.schema.json",
+  "title": "Decision",
+  "description": "The model's verdict on one privacy context, either a live detection or a hypothetical. Read by the enforcer and the dashboard.",
+  "$ref": "common.schema.json#/$defs/envelope",
+  "properties": {
+    "kind": { "const": "decision" },
+    "detection_id": { "$ref": "common.schema.json#/$defs/id", "description": "Omitted for hypothetical (offline evaluation) decisions." },
+    "input": { "$ref": "common.schema.json#/$defs/privacy_context" },
+    "score": { "type": "number", "description": "Model's raw preference score; positive leans allow, negative leans deny." },
+    "action": {
+      "enum": ["allow", "minimise", "block", "ask"],
+      "description": "What enforcement should do. A new action is a MINOR change only if enforcers can safely fall back to 'ask'."
+    },
+    "confidence": { "$ref": "common.schema.json#/$defs/confidence" },
+    "confidence_label": { "enum": ["low", "medium", "high"], "description": "Human-readable band for the dashboard." },
+    "mode": { "enum": ["enforce", "observe_only"], "default": "observe_only", "description": "observe_only logs the action without applying it." },
+    "fallback_applied": { "type": "boolean", "description": "True when low confidence pushed the action to the safer option." },
+    "minimisation": {
+      "type": "object",
+      "description": "Required when action is minimise.",
+      "required": ["target_precision"],
+      "properties": {
+        "target_precision": { "$ref": "common.schema.json#/$defs/term", "description": "e.g. approximate (city level)." },
+        "transform": { "$ref": "common.schema.json#/$defs/term", "description": "e.g. round_coordinates, strip_parameter, hash_identifier." },
+        "keys": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "explanation": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "string", "maxLength": 300, "description": "One sentence shown on the dashboard." },
+        "factors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "contribution"],
+            "properties": {
+              "feature": { "type": "string", "description": "Feature key, e.g. purpose.advertising." },
+              "contribution": { "type": "number" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "profile_id": { "$ref": "common.schema.json#/$defs/id" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["input", "action", "confidence"],
+  "if": { "properties": { "action": { "const": "minimise" } } },
+  "then": { "required": ["minimisation"] },
+  "unevaluatedProperties": false
+}

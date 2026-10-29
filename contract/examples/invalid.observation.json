@@ -1,0 +1,13 @@
+{
+  "schema_version": "0.1",
+  "kind": "observation",
+  "id": "obs_bad",
+  "subject_id": "u_7f3a",
+  "created_at": "yesterday",
+  "scenario": {
+    "scenario_id": "scn_x",
+    "format": "pairwise",
+    "alternatives": [ { "id": "a", "recipient": "Third Party", "purpose": "service", "retention": "short", "colour": "red" } ]
+  },
+  "response": { "outcome": "selected" }
+}

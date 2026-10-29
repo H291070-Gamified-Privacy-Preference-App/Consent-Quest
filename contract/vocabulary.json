@@ -1,5 +1,5 @@
 {
-  "vocabulary_version": "0.1.0",
+  "vocabulary_version": "0.2.0",
   "description": "Project vocabulary for the privacy-preference contract. Data documents use the short codes below; each code maps to W3C DPV v2.0 concepts (https://w3id.org/dpv) so the meaning is anchored to a public standard. Adding a term here is a vocabulary MINOR change and needs no schema change.",
   "namespaces": {
     "dpv": "https://w3id.org/dpv#",
@@ -7,88 +7,327 @@
     "tech": "https://w3id.org/dpv/tech#",
     "ppx": "https://example.org/privacy-contract/vocab#"
   },
+  "rules": {
+    "hierarchy": "A dotted code is narrower than its prefix: location.precise is a kind of location. A consumer that does not know a code should fall back to its nearest known parent.",
+    "unknown": "'unknown' is valid in every dimension and maps to no DPV concept.",
+    "custom_terms": "Terms with no DPV equivalent use the ppx: namespace and declare a dpv_broader concept."
+  },
   "dimensions": {
     "data": {
       "dpv_property": "dpv:hasPersonalData",
       "terms": {
-        "location": { "label": "Location", "dpv": "pd:Location" },
-        "location.precise": { "label": "Exact location (GPS)", "dpv": "pd:GPSCoordinate" },
-        "location.approximate": { "label": "Approximate location (city)", "dpv": "pd:City" },
-        "contact": { "label": "Contact details", "dpv": "pd:Contact" },
-        "contact.email": { "label": "Email address", "dpv": "pd:EmailAddress" },
-        "contact.phone": { "label": "Phone number", "dpv": "pd:TelephoneNumber" },
-        "identifier": { "label": "Identifier", "dpv": "pd:Identifier" },
-        "identifier.device": { "label": "Device identifier (IP, MAC)", "dpv": "pd:DeviceBased" },
-        "identifier.fingerprint": { "label": "Browser fingerprint", "dpv": "pd:DigitalFingerprint" },
-        "identifier.account": { "label": "Account or user ID", "dpv": "pd:UID" },
-        "browsing": { "label": "Browsing activity", "dpv": "pd:BrowsingBehavior" },
-        "browsing.history": { "label": "Browsing history", "dpv": "pd:BrowserHistory" },
-        "health": { "label": "Health information", "dpv": "pd:Health" },
-        "financial": { "label": "Financial information", "dpv": "pd:Financial" },
-        "financial.purchases": { "label": "Purchase history", "dpv": "pd:Purchase" },
-        "demographic": { "label": "Demographics", "dpv": "pd:Demographic" },
-        "demographic.age": { "label": "Age", "dpv": "pd:Age" },
-        "biometric": { "label": "Biometrics (face, fingerprint)", "dpv": "pd:Biometric" },
-        "social": { "label": "Social connections", "dpv": "pd:SocialNetwork" },
-        "communications": { "label": "Messages and calls", "dpv": "pd:Communication" }
+        "location": {
+          "label": "Location",
+          "dpv": "pd:Location"
+        },
+        "location.precise": {
+          "label": "Exact location (GPS)",
+          "dpv": "pd:GPSCoordinate"
+        },
+        "location.approximate": {
+          "label": "Approximate location (city)",
+          "dpv": "pd:City"
+        },
+        "contact": {
+          "label": "Contact details",
+          "dpv": "pd:Contact"
+        },
+        "contact.email": {
+          "label": "Email address",
+          "dpv": "pd:EmailAddress"
+        },
+        "contact.phone": {
+          "label": "Phone number",
+          "dpv": "pd:TelephoneNumber"
+        },
+        "identifier": {
+          "label": "Identifier",
+          "dpv": "pd:Identifier"
+        },
+        "identifier.device": {
+          "label": "Device identifier (IP, MAC)",
+          "dpv": "pd:DeviceBased"
+        },
+        "identifier.fingerprint": {
+          "label": "Browser fingerprint",
+          "dpv": "pd:DigitalFingerprint"
+        },
+        "identifier.account": {
+          "label": "Account or user ID",
+          "dpv": "pd:UID"
+        },
+        "browsing": {
+          "label": "Browsing activity",
+          "dpv": "pd:BrowsingBehavior"
+        },
+        "browsing.history": {
+          "label": "Browsing history",
+          "dpv": "pd:BrowserHistory"
+        },
+        "health": {
+          "label": "Health information",
+          "dpv": "pd:Health"
+        },
+        "financial": {
+          "label": "Financial information",
+          "dpv": "pd:Financial"
+        },
+        "financial.purchases": {
+          "label": "Purchase history",
+          "dpv": "pd:Purchase"
+        },
+        "demographic": {
+          "label": "Demographics",
+          "dpv": "pd:Demographic"
+        },
+        "demographic.age": {
+          "label": "Age",
+          "dpv": "pd:Age"
+        },
+        "biometric": {
+          "label": "Biometrics (face, fingerprint)",
+          "dpv": "pd:Biometric"
+        },
+        "social": {
+          "label": "Social connections",
+          "dpv": "pd:SocialNetwork"
+        },
+        "communications": {
+          "label": "Messages and calls",
+          "dpv": "pd:Communication"
+        },
+        "media": {
+          "label": "Photos and videos",
+          "dpv": "ppx:Media",
+          "dpv_broader": "dpv:PersonalData"
+        },
+        "media.photo": {
+          "label": "A photo of you",
+          "dpv": "ppx:Photo",
+          "dpv_broader": "dpv:PersonalData"
+        }
       }
     },
     "recipient": {
       "dpv_property": "dpv:hasRecipient",
       "terms": {
-        "first_party": { "label": "The app you are using", "dpv": "dpv:DataController" },
-        "processor": { "label": "A contractor working for the app", "dpv": "dpv:DataProcessor" },
-        "third_party": { "label": "Another company", "dpv": "dpv:ThirdParty" },
-        "third_party.advertiser": { "label": "An advertising company", "dpv": "ppx:AdvertisingThirdParty", "dpv_broader": "dpv:ThirdParty" },
-        "third_party.data_broker": { "label": "A data broker", "dpv": "ppx:DataBroker", "dpv_broader": "dpv:ThirdParty" },
-        "public": { "label": "Anyone (made public)", "dpv": "ppx:PublicDisclosure", "dpv_broader": "dpv:Recipient" }
+        "first_party": {
+          "label": "The site or app you are using",
+          "dpv": "dpv:DataController"
+        },
+        "processor": {
+          "label": "A contractor working for that site",
+          "dpv": "dpv:DataProcessor"
+        },
+        "third_party": {
+          "label": "Another company",
+          "dpv": "dpv:ThirdParty"
+        },
+        "third_party.advertiser": {
+          "label": "An advertising company",
+          "dpv": "ppx:AdvertisingThirdParty",
+          "dpv_broader": "dpv:ThirdParty"
+        },
+        "third_party.data_broker": {
+          "label": "A data broker",
+          "dpv": "ppx:DataBroker",
+          "dpv_broader": "dpv:ThirdParty"
+        },
+        "public": {
+          "label": "Anyone (made public)",
+          "dpv": "ppx:PublicDisclosure",
+          "dpv_broader": "dpv:Recipient"
+        },
+        "contacts": {
+          "label": "People you know",
+          "dpv": "ppx:PersonalContact",
+          "dpv_broader": "dpv:Recipient"
+        }
       }
     },
     "purpose": {
       "dpv_property": "dpv:hasPurpose",
       "terms": {
-        "service": { "label": "Making the service work", "dpv": "dpv:ServiceProvision" },
-        "personalisation": { "label": "Personalising the service", "dpv": "dpv:ServicePersonalisation" },
-        "personalisation.recommendations": { "label": "Recommendations", "dpv": "dpv:ProvidePersonalisedRecommendations" },
-        "analytics": { "label": "Measuring how the service is used", "dpv": "dpv:ServiceUsageAnalytics" },
-        "security": { "label": "Security", "dpv": "dpv:EnforceSecurity" },
-        "security.fraud_prevention": { "label": "Fraud prevention", "dpv": "dpv:FraudPreventionAndDetection" },
-        "marketing": { "label": "Marketing", "dpv": "dpv:Marketing" },
-        "advertising": { "label": "Advertising", "dpv": "dpv:Advertising" },
-        "advertising.personalised": { "label": "Personalised ads", "dpv": "dpv:PersonalisedAdvertising" },
-        "research": { "label": "Research and product development", "dpv": "dpv:ResearchAndDevelopment" },
-        "research.ai_training": { "label": "Training AI models", "dpv": "ppx:AITraining", "dpv_broader": "dpv:ResearchAndDevelopment" },
-        "sale": { "label": "Selling the data", "dpv": "dpv:SellDataToThirdParties" }
+        "service": {
+          "label": "Making the service work",
+          "dpv": "dpv:ServiceProvision"
+        },
+        "personalisation": {
+          "label": "Personalising the service",
+          "dpv": "dpv:ServicePersonalisation"
+        },
+        "personalisation.recommendations": {
+          "label": "Recommendations",
+          "dpv": "dpv:ProvidePersonalisedRecommendations"
+        },
+        "analytics": {
+          "label": "Measuring how the service is used",
+          "dpv": "dpv:ServiceUsageAnalytics"
+        },
+        "security": {
+          "label": "Security",
+          "dpv": "dpv:EnforceSecurity"
+        },
+        "security.fraud_prevention": {
+          "label": "Fraud prevention",
+          "dpv": "dpv:FraudPreventionAndDetection"
+        },
+        "marketing": {
+          "label": "Marketing",
+          "dpv": "dpv:Marketing"
+        },
+        "advertising": {
+          "label": "Advertising",
+          "dpv": "dpv:Advertising"
+        },
+        "advertising.personalised": {
+          "label": "Personalised ads",
+          "dpv": "dpv:PersonalisedAdvertising"
+        },
+        "research": {
+          "label": "Research and product development",
+          "dpv": "dpv:ResearchAndDevelopment"
+        },
+        "research.ai_training": {
+          "label": "Training AI models",
+          "dpv": "ppx:AITraining",
+          "dpv_broader": "dpv:ResearchAndDevelopment"
+        },
+        "sale": {
+          "label": "Selling the data",
+          "dpv": "dpv:SellDataToThirdParties"
+        }
       }
     },
     "retention": {
       "dpv_property": "dpv:hasStorageCondition",
       "terms": {
-        "session": { "label": "Only while you use it", "dpv": "dpv:UntilEventDuration" },
-        "short": { "label": "Up to 30 days", "dpv": "dpv:TemporalDuration" },
-        "long": { "label": "More than 30 days, with an end date", "dpv": "dpv:TemporalDuration" },
-        "until_withdrawn": { "label": "Until you ask for deletion", "dpv": "dpv:UntilEventDuration" },
-        "indefinite": { "label": "Forever", "dpv": "dpv:EndlessDuration" }
+        "session": {
+          "label": "Only while you use it",
+          "dpv": "dpv:UntilEventDuration"
+        },
+        "short": {
+          "label": "Up to 30 days",
+          "dpv": "dpv:TemporalDuration"
+        },
+        "long": {
+          "label": "More than 30 days, with an end date",
+          "dpv": "dpv:TemporalDuration"
+        },
+        "until_withdrawn": {
+          "label": "Until you ask for deletion",
+          "dpv": "dpv:UntilEventDuration"
+        },
+        "indefinite": {
+          "label": "Forever",
+          "dpv": "dpv:EndlessDuration"
+        }
       }
     },
     "precision": {
       "dpv_property": null,
       "terms": {
-        "exact": { "label": "Exact" },
-        "approximate": { "label": "Approximate" },
-        "coarse": { "label": "Coarse (country or region)" },
-        "aggregated": { "label": "Combined with other users" }
+        "exact": {
+          "label": "Exact"
+        },
+        "approximate": {
+          "label": "Approximate"
+        },
+        "coarse": {
+          "label": "Coarse (country or region)"
+        },
+        "aggregated": {
+          "label": "Combined with other users"
+        }
       }
     },
     "processing": {
       "dpv_property": "dpv:hasProcessing",
       "terms": {
-        "collect": { "label": "Collect", "dpv": "dpv:Collect" },
-        "store": { "label": "Store", "dpv": "dpv:Store" },
-        "share": { "label": "Share", "dpv": "dpv:Share" },
-        "profile": { "label": "Build a profile", "dpv": "dpv:Profiling" },
-        "analyse": { "label": "Analyse", "dpv": "dpv:Analyse" }
+        "collect": {
+          "label": "Collect",
+          "dpv": "dpv:Collect"
+        },
+        "store": {
+          "label": "Store",
+          "dpv": "dpv:Store"
+        },
+        "share": {
+          "label": "Share",
+          "dpv": "dpv:Share"
+        },
+        "profile": {
+          "label": "Build a profile",
+          "dpv": "dpv:Profiling"
+        },
+        "analyse": {
+          "label": "Analyse",
+          "dpv": "dpv:Analyse"
+        }
       }
+    }
+  },
+  "mappings": {
+    "tracker_radar_category": {
+      "description": "DuckDuckGo Tracker Radar category -> shared dimensions. Several categories may map to one purpose. First draft; extend in Week 4.",
+      "Advertising": {
+        "purpose": "advertising",
+        "recipient": "third_party.advertiser"
+      },
+      "Ad Motivated Tracking": {
+        "purpose": "advertising.personalised",
+        "recipient": "third_party.advertiser"
+      },
+      "Ad Fraud": {
+        "purpose": "security.fraud_prevention",
+        "recipient": "third_party"
+      },
+      "Analytics": {
+        "purpose": "analytics",
+        "recipient": "processor"
+      },
+      "Third-Party Analytics Marketing": {
+        "purpose": "marketing",
+        "recipient": "third_party"
+      },
+      "Audience Measurement": {
+        "purpose": "analytics",
+        "recipient": "third_party"
+      },
+      "Session Replay": {
+        "purpose": "analytics",
+        "recipient": "processor"
+      },
+      "Action Pixels": {
+        "purpose": "advertising",
+        "recipient": "third_party.advertiser"
+      },
+      "Social - Share": {
+        "purpose": "marketing",
+        "recipient": "third_party"
+      },
+      "Fraud Prevention": {
+        "purpose": "security.fraud_prevention",
+        "recipient": "processor"
+      },
+      "Federated Login": {
+        "purpose": "service",
+        "recipient": "third_party"
+      },
+      "Online Payment": {
+        "purpose": "service",
+        "recipient": "processor"
+      },
+      "CDN": {
+        "purpose": "service",
+        "recipient": "processor"
+      }
+    },
+    "proposal_draft_codes": {
+      "description": "Codes used in the proposal's examples -> v0.1 codes, so early test data can be migrated.",
+      "purpose:ai_training": "research.ai_training",
+      "retention:30_days": "short",
+      "data:location": "location"
     }
   }
 }

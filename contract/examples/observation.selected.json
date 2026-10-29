@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "observation",
+  "id": "obs_014",
+  "subject_id": "u_7f3a",
+  "created_at": "2026-10-15T13:02:11Z",
+  "producer": { "component": "game", "version": "0.3.0" },
+  "source": "game",
+  "session_id": "ses_002",
+  "round": 14,
+  "request_id": "req_014",
+  "scenario": {
+    "scenario_id": "scn_nav_vs_ai",
+    "format": "pairwise",
+    "setting": { "service_category": "navigation", "narrative_id": "city_trip_03", "framing": "neutral" },
+    "alternatives": [
+      { "id": "a", "data": "location.precise", "recipient": "first_party", "purpose": "service", "retention": "short", "retention_period": "P30D" },
+      { "id": "b", "data": "location.precise", "recipient": "third_party", "purpose": "research.ai_training", "retention": "indefinite" }
+    ]
+  },
+  "response": { "outcome": "selected", "choice": "a", "response_time_ms": 4210 }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "observation",
+  "id": "obs_016",
+  "subject_id": "u_7f3a",
+  "created_at": "2026-10-15T13:03:05Z",
+  "session_id": "ses_002",
+  "round": 16,
+  "scenario": {
+    "scenario_id": "scn_fitness_coarse",
+    "format": "single",
+    "setting": { "service_category": "fitness" },
+    "alternatives": [
+      { "id": "a", "data": "location", "precision": "approximate", "recipient": "first_party", "purpose": "personalisation", "retention": "long" }
+    ]
+  },
+  "response": { "outcome": "unsure", "response_time_ms": 9020 }
+}

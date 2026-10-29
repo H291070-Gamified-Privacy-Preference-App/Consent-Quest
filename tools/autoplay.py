@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Headless smoke test: a bot plays a mode end to end and saves screenshots.
 
-    python tools/autoplay.py extraction --shots shots/
-    python tools/autoplay.py education --shots shots/
+    python tools/autoplay.py shift --shots shots/
+    python tools/autoplay.py education --chapter level2.json --shots shots/
+    python tools/autoplay.py calibrate
 """
 import argparse
 import os
@@ -17,52 +18,66 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pygame  # noqa: E402
 
 from game.app import App  # noqa: E402
+from game.settings import SCALE  # noqa: E402
 from main import parse  # noqa: E402
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["education", "extraction"])
+    p.add_argument("mode", choices=["education", "shift", "calibrate"])
+    p.add_argument("--chapter", default="level1.json")
     p.add_argument("--shots", default=None)
-    p.add_argument("--every", type=int, default=0, help="also screenshot every N bot steps")
     p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--max-steps", type=int, default=6000)
     a = p.parse_args()
     rng = random.Random(a.seed)
     app = App(parse(["--seed", str(a.seed)]))
     if a.mode == "education":
         from game.scenes.education import EducationScene
-        app.switch(EducationScene(app, "level1.json"))
+        app.switch(EducationScene(app, a.chapter))
+        stop = ("ChapterSelect",)
+    elif a.mode == "shift":
+        from game.scenes.booth import start_shift
+        start_shift(app)
+        stop = ("ResultsScene", "TitleScene")
     else:
-        from game.scenes.extraction import ExtractionScene
-        app.switch(ExtractionScene(app))
+        from game.scenes.calibrate import CalibrateScene
+        app.switch(CalibrateScene(app))
+        stop = ("ResultsScene", "TitleScene")
     shots = Path(a.shots) if a.shots else None
     if shots:
         shots.mkdir(parents=True, exist_ok=True)
-    start_scene = app.scene
     last_kind, n_shot = None, 0
-    for step in range(4000):
+    for step in range(a.max_steps):
         scene = app.scene
-        kind = getattr(scene, "mode", None) or getattr(scene, "phase", None)
-        kind = f"{type(scene).__name__}:{kind}"
-        if shots and (kind != last_kind or (a.every and step % a.every == 0)):
-            for _ in range(200):  # let the typewriter finish so the shot shows full text
-                if getattr(getattr(scene, "dialogue", None), "done", True):
+        name = type(scene).__name__
+        state = getattr(scene, "state", None) or getattr(scene, "mode", None) or getattr(scene, "page", "")
+        kind = f"{name}_{state}"
+        if shots and kind != last_kind:
+            app.step([])
+            for _ in range(300):  # let typing and slides finish so the shot is complete
+                box = getattr(scene, "box", None)
+                if (box is None or box.done) and getattr(scene, "state", "") not in ("arrive", "leave"):
                     break
                 app.step([])
-            pygame.image.save(app.screen, str(shots / f"{a.mode}_{n_shot:03d}_{kind.replace(':', '_')}.png"))
+            pygame.image.save(app.window, str(shots / f"{a.mode}_{n_shot:03d}_{kind}.png"))
             n_shot += 1
         last_kind = kind
-        if scene is not start_scene and type(scene).__name__ in ("TitleScene", "ResultsScene"):
-            print(f"finished in {step} steps at {type(scene).__name__}")
+        if name in stop and step > 0:
+            print(f"finished in {step} steps at {name}")
             break
-        live = [b for b in scene.buttons if b.enabled]
+        live = [b for b in scene.buttons if b.enabled] if scene.buttons else []
         if live:
             b = rng.choice(live)
-            ev = pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=b.rect.center)
+            ev = pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1,
+                                    pos=(b.rect.centerx * SCALE, b.rect.centery * SCALE))
+        elif getattr(scene, "state", None) == "walk" and hasattr(scene, "autopilot"):
+            scene.autopilot()
+            ev = None
         else:
-            ev = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE, mod=0, unicode=" ", scancode=0)
-        app.step([ev])
-        for _ in range(25):  # let pauses / typing advance
+            ev = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_z, mod=0, unicode="z", scancode=0)
+        app.step([ev] if ev else [])
+        for _ in range(4):
             app.step([])
     else:
         print("bot did not finish")

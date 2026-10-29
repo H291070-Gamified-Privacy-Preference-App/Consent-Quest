@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "observation",
+  "id": "obs_20261029_184341_ea63_000",
+  "subject_id": "u_7f3a",
+  "created_at": "2026-10-29T10:43:52Z",
+  "producer": { "component": "game", "version": "0.2.0" },
+  "source": "game",
+  "session_id": "ses_20261029_184341_ea63",
+  "round": 0,
+  "scenario": {
+    "scenario_id": "chk_waypoint_directions",
+    "format": "choice",
+    "elicitation": "direct",
+    "setting": { "service_category": "navigation", "narrative_id": "d1_waypoint", "framing": "neutral" },
+    "alternatives": [
+      { "id": "req", "origin": "requested", "data": "location.precise", "recipient": "first_party", "purpose": "service", "retention": "session" },
+      { "id": "limit_approx", "origin": "counter", "data": "location.approximate", "precision": "approximate", "recipient": "first_party", "purpose": "service", "retention": "session" }
+    ],
+    "ext": { "phase": "day", "day": 1, "stamp": "limit", "returning": false, "consequences_seen": [] }
+  },
+  "response": { "outcome": "selected", "choice": "limit_approx", "response_time_ms": 5120 }
+}

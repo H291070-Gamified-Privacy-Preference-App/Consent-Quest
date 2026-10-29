@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "observation",
+  "id": "obs_20261029_184341_ea63_006",
+  "subject_id": "u_7f3a",
+  "created_at": "2026-10-29T10:45:58Z",
+  "producer": { "component": "game", "version": "0.2.0" },
+  "source": "game",
+  "session_id": "ses_20261029_184341_ea63",
+  "round": 6,
+  "scenario": {
+    "scenario_id": "chk_pulse_ads",
+    "format": "choice",
+    "elicitation": "revision",
+    "setting": { "service_category": "fitness", "narrative_id": "d1_pulse", "framing": "neutral" },
+    "alternatives": [
+      { "id": "req", "origin": "requested", "data": "health", "recipient": "third_party.advertiser", "purpose": "advertising.personalised", "retention": "long" },
+      { "id": "limit_short", "origin": "counter", "data": "health", "recipient": "third_party.advertiser", "purpose": "advertising.personalised", "retention": "short" }
+    ],
+    "ext": { "phase": "night", "day": 1, "stamp": "deny", "previous_stamp": "allow", "trigger": "c1_pulse_ad", "consequences_seen": ["c1_waypoint_rough", "c1_pulse_ad"] }
+  },
+  "response": { "outcome": "rejected_all", "response_time_ms": 2950, "replaces": "obs_20261029_184341_ea63_001" }
+}
