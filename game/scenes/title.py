@@ -11,20 +11,25 @@ class TitleScene(Scene):
         self.message = message
         x, w = W // 2 - 130, 260
         items = [
+            ("Tutorial", "tutorial", "Ten questions that set up your profile"),
             ("Learn", "learn", "Education: three story chapters"),
             ("Work a shift", "shift", "Play: guard your data gate"),
             ("Calibrate", "calibrate", "Preview: quick-fire questions"),
             ("Quit", "quit", None),
         ]
         self.buttons = ui.Buttons([
-            ui.Button((x, 150 + i * 46, w, 38), label, value, ui.NUM_KEYS[i], sub=sub)
+            ui.Button((x, 116 + i * 42, w, 38), label, value, ui.NUM_KEYS[i], sub=sub)
             for i, (label, value, sub) in enumerate(items)])
 
     def handle(self, e):
         b = self.buttons.handle(e)
         if not b:
             return
-        if b.value == "learn":
+        if b.value == "tutorial":
+            from ..providers import make_provider
+            from .calibrate import CalibrateScene
+            self.app.switch(CalibrateScene(self.app, make_provider("tutorial")))
+        elif b.value == "learn":
             from .chapters import ChapterSelect
             self.app.switch(ChapterSelect(self.app))
         elif b.value == "shift":

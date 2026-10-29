@@ -4,6 +4,7 @@
     python tools/autoplay.py shift --shots shots/
     python tools/autoplay.py education --chapter level2.json --shots shots/
     python tools/autoplay.py calibrate
+    python tools/autoplay.py tutorial      # also checks the 10 answers: order, ids, contract
 """
 import argparse
 import os
@@ -24,7 +25,7 @@ from main import parse  # noqa: E402
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["education", "shift", "calibrate"])
+    p.add_argument("mode", choices=["education", "shift", "calibrate", "tutorial"])
     p.add_argument("--chapter", default="level1.json")
     p.add_argument("--shots", default=None)
     p.add_argument("--seed", type=int, default=1)
@@ -39,6 +40,12 @@ def main():
     elif a.mode == "shift":
         from game.scenes.booth import start_shift
         start_shift(app)
+        stop = ("ResultsScene", "TitleScene")
+    elif a.mode == "tutorial":
+        from game.providers import make_provider
+        from game.scenes.calibrate import CalibrateScene
+        tutorial = CalibrateScene(app, make_provider("tutorial"))
+        app.switch(tutorial)
         stop = ("ResultsScene", "TitleScene")
     else:
         from game.scenes.calibrate import CalibrateScene
@@ -82,8 +89,26 @@ def main():
     else:
         print("bot did not finish")
         sys.exit(1)
+    if a.mode == "tutorial":
+        check_tutorial(tutorial.recorder.observations)
     from game import assets
     assets.write_missing_report()
+
+
+def check_tutorial(observations):
+    """The tutorial must give one answer per question, in the fixed order."""
+    import json
+    from game.settings import CONTENT_DIR
+    expected = [s["scenario_id"] for s in
+                json.loads((CONTENT_DIR / "calibration" / "tutorial.json").read_text())["scenarios"]]
+    got = [o["scenario"]["scenario_id"] for o in observations]
+    if got != expected:
+        print(f"tutorial answers out of order or missing:\n  expected {expected}\n  got      {got}")
+        sys.exit(1)
+    if any(o["scenario"]["ext"]["phase"] != "tutorial" for o in observations):
+        print("tutorial answers are not marked phase=tutorial")
+        sys.exit(1)
+    print(f"tutorial: {len(got)} answers in the fixed order")
 
 
 if __name__ == "__main__":

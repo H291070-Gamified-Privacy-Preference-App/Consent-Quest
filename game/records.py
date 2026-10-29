@@ -13,7 +13,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 from . import vocab
-from .settings import GAME_VERSION, OUTPUT_DIR, SCHEMA_VERSION
+from .settings import GAME_VERSION, OUTPUT_DIR, SCHEMA_VERSION, SUBJECT_ID
 
 ALT_KEYS = {"id", "origin", "data", "recipient", "purpose", "retention", "precision", "processing",
             "retention_period", "recipient_name", "recipient_domain", "ext"}
@@ -26,7 +26,11 @@ def now():
 
 
 def subject_id():
-    """Pseudonymous id kept on this machine so several sessions belong to one player."""
+    """Pseudonymous id kept on this machine so several sessions belong to one player.
+    A caller can set it (--subject / CQ_SUBJECT_ID), for example the desktop app,
+    so the game's answers belong to the same person as the app's own."""
+    if SUBJECT_ID:
+        return SUBJECT_ID
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUTPUT_DIR / "subject_id.txt"
     if path.exists():

@@ -1,20 +1,29 @@
 """Global constants. Everything tunable for the prototype lives here."""
+import os
 import sys
 from pathlib import Path
 
 if getattr(sys, "frozen", False):
-    # Running as ConsentQuest.exe (PyInstaller). Bundled, read-only files are
-    # unpacked to sys._MEIPASS; anything the player writes or adds goes next
-    # to the .exe so it survives between runs.
+    # Running as a PyInstaller build. Bundled, read-only files are unpacked to
+    # sys._MEIPASS; anything the player writes or adds goes next to the .exe
+    # (Windows) so it survives between runs. On macOS the app bundle can be
+    # read-only (App Translocation), so it goes to Application Support.
     ROOT = Path(sys._MEIPASS)
-    APP_DIR = Path(sys.executable).resolve().parent
+    if sys.platform == "darwin":
+        APP_DIR = Path.home() / "Library" / "Application Support" / "ConsentQuest"
+    else:
+        APP_DIR = Path(sys.executable).resolve().parent
 else:
     ROOT = APP_DIR = Path(__file__).resolve().parent.parent
 
 CONTENT_DIR = ROOT / "content"
 CONTRACT_DIR = ROOT / "contract"
 ASSET_DIRS = [APP_DIR / "assets_local", ROOT / "assets"]  # first match wins; assets_local is git-ignored
-OUTPUT_DIR = APP_DIR / "output"
+# CQ_OUTPUT_DIR and CQ_SUBJECT_ID let another program (the Privacy Layer
+# desktop app) choose where the answers go and whose they are. main.py sets
+# them from --output and --subject before the game modules load.
+OUTPUT_DIR = Path(os.environ["CQ_OUTPUT_DIR"]) if os.environ.get("CQ_OUTPUT_DIR") else APP_DIR / "output"
+SUBJECT_ID = os.environ.get("CQ_SUBJECT_ID") or None
 CACHE_DIR = APP_DIR / ".cache"
 
 # The game draws on a small canvas and scales it up with nearest-neighbour,

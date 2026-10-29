@@ -1,16 +1,19 @@
 # Consent Quest — pygame prototype (v0.2)
 
-A pixel-art game with three modes:
+A pixel-art game with four modes:
 
 | Mode | Menu item | What it is | Writes observations? |
 |---|---|---|---|
+| 0. Tutorial | **Tutorial** | The preference model's 10 fixed questions: the same ones, in the same order, for every player. They give the model its starting point. | Yes |
 | 1. Learn | **Learn** | Three visual-novel chapters at the Academy. Each one has you play the data broker first, then the user. | No (completion log only) |
 | 2. Play | **Work a shift** | *The Gatekeeper*. By day you stamp apps' data requests at your phone's Data Gate. By night you walk the town, make everyday choices and run into what your stamps did. | Yes |
 | 3. Calibrate | **Calibrate** | Preview only. Mode 3 will ask about whatever the model is unsure of, with scenarios generated on demand. For now it runs the old two-offer format from a hand-written bank. | Yes |
 
 ## Run
 
-**As an app (Windows):** double-click `build_exe.bat` once. It builds `dist\ConsentQuest.exe`, which you can copy anywhere and double-click. Everything (content, fonts, contract) is inside the .exe; it creates `output\`, `.cache\` and reads an optional `assets_local\` next to itself. GitHub also builds it on every push to `main` (Actions tab → run → Artifacts) and publishes a Release for tags like `v0.2.0`.
+**As an app:** GitHub builds both on every push to `main` or `v0-integration` (Actions tab → run → Artifacts): **ConsentQuest-windows** (`ConsentQuest.exe`) and **ConsentQuest-macos** (`ConsentQuest.app` in a zip; the first time, right-click it and choose Open, because it is not signed). A tag like `v0.2.0` also publishes a Release with both.
+
+**Build it yourself (Windows):** double-click `build_exe.bat` once. It builds `dist\ConsentQuest.exe`, which you can copy anywhere and double-click. Everything (content, fonts, contract) is inside the .exe; it creates `output\`, `.cache\` and reads an optional `assets_local\` next to itself. GitHub also builds it on every push to `main` (Actions tab → run → Artifacts) and publishes a Release for tags like `v0.2.0`.
 
 **From source:**
 
@@ -22,6 +25,32 @@ python main.py
 Controls: arrow keys / WASD to move or pick, **Z / Enter / Space** to confirm, **X** to go back, number keys pick a button directly, the mouse works everywhere. **M** mutes. **Esc** leaves the current mode (answers already given stay saved). In the booth, point at a slip line or press **Tab** for an explanation.
 
 Options: `--seed 42` makes night option order reproducible; `--provider generated --rounds 6` changes Calibrate's source.
+
+For the Privacy Layer desktop app:
+
+```bash
+python main.py --tutorial --output DIR --subject u_123
+```
+
+- `--tutorial` opens straight into the tutorial and closes the game after the last answer.
+- `--output DIR` writes `output/` there instead of next to the game.
+- `--subject ID` writes this player id on every answer instead of the machine's own.
+
+The app reads the answers when the game closes, so they belong to the same person as the app's own answers.
+
+## Tutorial
+
+The 10 questions belong to the preference model (privacy-decision-layer, `src/privacy_decision_layer/data/tutorial.json`): 2 yes-or-no questions and 8 two-deal questions where only one thing differs between the deals (who gets the data, why, how long, or what data).
+
+- `content/calibration/tutorial.json` is **generated**: do not edit it.
+- To change how a question looks (who asks, the story line, the pitches), edit `content/calibration/tutorial_presentation.json`, then run:
+
+  ```bash
+  python tools/make_tutorial.py ../privacy-decision-layer/src/privacy_decision_layer/data/tutorial.json
+  ```
+
+- It uses Calibrate's screen: the deals are shown in random order (logged in `display_order`) so neither is always on the left, and the yes-or-no questions get Accept / Decline / Not sure.
+- Answers go to `output/tut_<timestamp>_<rand>/` with `scenario.ext.phase = "tutorial"` and the scenario ids `tut_01_…` to `tut_10_…`.
 
 ## Learn: the Academy
 
@@ -98,6 +127,7 @@ Placeholders everywhere: pixel art, chiptune music and sound effects. See **`ASS
 python tools/autoplay.py shift --shots shots/                         # bot plays all 3 days, saves screenshots
 python tools/autoplay.py education --chapter level2.json --shots shots/
 python tools/autoplay.py calibrate
+python tools/autoplay.py tutorial  # also checks: 10 answers, fixed order
 python main.py --smoke-test        # opens every mode briefly; writes output/smoke_test.txt (also works on the .exe)
 ```
 
@@ -105,8 +135,8 @@ python main.py --smoke-test        # opens every mode briefly; writes output/smo
 
 ```
 main.py                    entry point, flags, --smoke-test
-ConsentQuest.spec          PyInstaller build for the .exe (build_exe.bat runs it)
-.github/workflows/         build-exe.yml: Windows build + smoke test on GitHub
+ConsentQuest.spec          PyInstaller build: .exe on Windows, .app on macOS (build_exe.bat runs it)
+.github/workflows/         build.yml: Windows + macOS builds, smoke tests, artifacts, releases
 game/
   app.py                   window, 640x360 canvas scaled 2x, main loop
   settings.py              canvas size, palette, versions
@@ -122,8 +152,8 @@ game/
 content/
   education/level1-3.json  Academy chapters
   shift/                   campaign.json, apps.json, town.json
-  calibration/             scenarios.json (Calibrate bank)
+  calibration/             scenarios.json (Calibrate bank); tutorial.json (generated) + tutorial_presentation.json
 contract/                  privacy-contract v0.2.0 export
-tools/                     validate.py, autoplay.py
+tools/                     validate.py, autoplay.py, make_tutorial.py
 examples/sample_session/   one Gatekeeper run (observations + profile)
 ```

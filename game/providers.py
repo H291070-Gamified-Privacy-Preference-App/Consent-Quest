@@ -149,6 +149,29 @@ class GeneratedProvider(ScenarioProvider):
         return s
 
 
+class TutorialProvider(ScenarioProvider):
+    """The preference model's 10 tutorial questions, in the same order for every
+    player (content/calibration/tutorial.json, written by tools/make_tutorial.py).
+    They give the model its starting point before it chooses questions itself."""
+    name = "tutorial"
+
+    def __init__(self, filename="tutorial.json"):
+        data = json.loads((CONTENT_DIR / "calibration" / filename).read_text())
+        self.title = data.get("title", "TUTORIAL")
+        self.intro_lines = data.get("intro_lines", [])
+        self.items = load_bank(filename)  # validated, never shuffled
+        self.i = 0
+
+    def __len__(self):
+        return len(self.items)
+
+    def next_scenario(self, history, request=None):
+        if self.i >= len(self.items):
+            return None
+        self.i += 1
+        return copy.deepcopy(self.items[self.i - 1])
+
+
 class LLMProvider(ScenarioProvider):
     """Future: ask a language model for the next scenario.
 
@@ -175,6 +198,8 @@ class LLMProvider(ScenarioProvider):
 
 
 def make_provider(kind="bank", rounds=None, seed=None):
+    if kind == "tutorial":
+        return TutorialProvider()
     if kind == "generated":
         return GeneratedProvider(limit=rounds or 12, seed=seed)
     bank = BankProvider(limit=rounds, seed=seed)

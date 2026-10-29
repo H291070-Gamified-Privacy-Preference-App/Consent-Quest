@@ -1,0 +1,88 @@
+name: Build the game (Windows and macOS)
+
+# Builds the game on GitHub's servers, for Windows and macOS.
+#   - Every push to main or v0-integration, every pull request, and by hand
+#     (Actions tab -> Run workflow): check the content, build, smoke-test, and
+#     attach the builds to the run as artifacts (the run -> Artifacts):
+#       ConsentQuest-windows  ConsentQuest.exe
+#       ConsentQuest-macos    ConsentQuest-macos.zip (ConsentQuest.app inside)
+#   - A tag like v0.2.0: also publish a GitHub Release with both attached.
+
+on:
+  push:
+    branches: [main, v0-integration]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install -r requirements.txt pyinstaller
+
+      - name: Check content and contract
+        run: |
+          python tools/autoplay.py shift --seed 1
+          python tools/autoplay.py tutorial --seed 1
+          python tools/validate.py
+
+      - name: Build
+        run: python -m PyInstaller --noconfirm ConsentQuest.spec
+
+      - name: Smoke test the Windows build
+        if: runner.os == 'Windows'
+        run: |
+          ./dist/ConsentQuest.exe --smoke-test
+          cat dist/output/smoke_test.txt || { echo "::error::the .exe did not finish its smoke test"; exit 1; }
+
+      - name: Smoke test the macOS build
+        if: runner.os == 'macOS'
+        run: |
+          ./dist/ConsentQuest.app/Contents/MacOS/ConsentQuest --smoke-test --output smoke_out
+          cat smoke_out/smoke_test.txt || { echo "::error::the .app did not finish its smoke test"; exit 1; }
+          ditto -c -k --keepParent dist/ConsentQuest.app dist/ConsentQuest-macos.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ConsentQuest-${{ runner.os == 'Windows' && 'windows' || 'macos' }}
+          path: ${{ runner.os == 'Windows' && 'dist/ConsentQuest.exe' || 'dist/ConsentQuest-macos.zip' }}
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: builds
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" builds/* --repo "${GITHUB_REPOSITORY}" \
+            --title "Consent Quest ${GITHUB_REF_NAME}" --generate-notes
