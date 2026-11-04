@@ -10,7 +10,18 @@ A pixel-art game with three modes:
 
 ## Run
 
-**As an app (Windows):** double-click `build_exe.bat` once. It builds `dist\ConsentQuest.exe`, which you can copy anywhere and double-click. Everything (content, fonts, contract) is inside the .exe; it creates `output\`, `.cache\` and reads an optional `assets_local\` next to itself. GitHub also builds it on every push to `main` (Actions tab → run → Artifacts) and publishes a Release for tags like `v0.2.0`.
+**Download (easiest):** the repo's **Releases** page has
+- **Latest build (main)**: rebuilt automatically on every push to `main`
+- numbered releases (e.g. `v0.2.0`): made when a version tag is pushed
+
+| | File | First launch |
+|---|---|---|
+| Windows | `ConsentQuest-<version>-windows.exe` | Double-click. If SmartScreen appears: **More info → Run anyway**. Saves to `output\` next to the .exe. |
+| macOS (Apple Silicon) | `ConsentQuest-<version>-macos.zip` | Unzip, move `ConsentQuest.app` to Applications, **right-click → Open** (or System Settings → Privacy & Security → **Open Anyway**). Saves to `~/Documents/ConsentQuest/`. |
+
+The apps aren't code-signed, so Windows and macOS warn the first time.
+
+**Build it yourself:** `build_exe.bat` (Windows, double-click) or `bash build_mac.sh` (Mac). Output goes to `dist/`.
 
 **From source:**
 
@@ -92,6 +103,17 @@ python contract/validate.py output/ses_*/observations.jsonl  # the contract's ow
 
 Placeholders everywhere: pixel art, chiptune music and sound effects. See **`ASSETS.md`** for every file name and size. `assets_local/` overrides `assets/` and is git-ignored.
 
+## CI/CD (GitHub Actions, `.github/workflows/build.yml`)
+
+| Trigger | Test (bot plays every mode, output validated) | Build Windows + macOS, smoke-test, artifact | Publish |
+|---|---|---|---|
+| Pull request | yes | yes | no |
+| Push to `main` | yes | yes | replaces the **Latest build** pre-release |
+| Tag `vX.Y.Z` | yes | yes | release `vX.Y.Z` (tag must equal `GAME_VERSION` in `game/settings.py`) |
+| Manual (Actions tab → Build → Run workflow) | yes | yes | no |
+
+To ship a version: bump `GAME_VERSION`, merge to `main`, then `git tag v0.2.0 && git push origin v0.2.0`.
+
 ## Tests
 
 ```bash
@@ -105,8 +127,9 @@ python main.py --smoke-test        # opens every mode briefly; writes output/smo
 
 ```
 main.py                    entry point, flags, --smoke-test
-ConsentQuest.spec          PyInstaller build for the .exe (build_exe.bat runs it)
-.github/workflows/         build-exe.yml: Windows build + smoke test on GitHub
+ConsentQuest.spec          PyInstaller build: .exe on Windows, .app on macOS
+build_exe.bat, build_mac.sh  local builds
+.github/workflows/build.yml  CI/CD: test, build Windows + macOS, publish releases
 game/
   app.py                   window, 640x360 canvas scaled 2x, main loop
   settings.py              canvas size, palette, versions

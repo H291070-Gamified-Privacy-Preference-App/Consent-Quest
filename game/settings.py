@@ -3,11 +3,16 @@ import sys
 from pathlib import Path
 
 if getattr(sys, "frozen", False):
-    # Running as ConsentQuest.exe (PyInstaller). Bundled, read-only files are
-    # unpacked to sys._MEIPASS; anything the player writes or adds goes next
-    # to the .exe so it survives between runs.
+    # Running as a packaged app (PyInstaller). Bundled, read-only files live in
+    # sys._MEIPASS. Anything the player writes or adds (output/, assets_local/,
+    # .cache/) goes somewhere writable that survives between runs:
+    #   Windows: next to ConsentQuest.exe
+    #   macOS:   ~/Documents/ConsentQuest (an .app must not write inside itself)
     ROOT = Path(sys._MEIPASS)
-    APP_DIR = Path(sys.executable).resolve().parent
+    if sys.platform == "darwin":
+        APP_DIR = Path.home() / "Documents" / "ConsentQuest"
+    else:
+        APP_DIR = Path(sys.executable).resolve().parent
 else:
     ROOT = APP_DIR = Path(__file__).resolve().parent.parent
 

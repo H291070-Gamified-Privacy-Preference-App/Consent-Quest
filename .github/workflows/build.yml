@@ -1,0 +1,154 @@
+name: Build
+
+# CI/CD for Consent Quest.
+#
+#   1. test     (Linux)          lint, a bot plays every mode, all output is validated
+#   2. build    (Windows, macOS) package with PyInstaller, smoke-test the packaged app,
+#                                upload it as a run artifact
+#   3. publish  (main / tags)    push to main  -> update the "Latest build" pre-release
+#                                tag v1.2.3    -> publish release v1.2.3 (tag must match
+#                                                 GAME_VERSION in game/settings.py)
+#
+# Pull requests run steps 1 and 2 only, so a broken build shows up before merging.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.12"
+  SDL_VIDEODRIVER: dummy   # no screen or sound card on the runners
+  SDL_AUDIODRIVER: dummy
+
+jobs:
+  test:
+    name: Test (bot plays every mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -r requirements.txt pyflakes
+      - name: Lint
+        run: python -m pyflakes main.py game tools
+      - name: Play every mode
+        run: |
+          python tools/autoplay.py shift --seed 1
+          python tools/autoplay.py shift --seed 2
+          for c in content/education/level*.json; do
+            python tools/autoplay.py education --chapter "$(basename "$c")"
+          done
+          python tools/autoplay.py calibrate
+      - name: Validate output against the contract
+        run: |
+          for d in output/*/; do
+            python contract/validate.py "$d"observations.jsonl "$d"profile.json
+          done
+          python contract/validate.py examples/sample_session/*
+
+  build:
+    name: Build (${{ matrix.name }})
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows, os: windows-latest }
+          - { name: macos,   os: macos-latest }   # Apple Silicon
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -r requirements.txt pyinstaller
+
+      - name: Version label
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "LABEL=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+          else
+            echo "LABEL=dev-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build
+        run: python -m PyInstaller --noconfirm --log-level WARN ConsentQuest.spec
+
+      - name: Smoke test and package (Windows)
+        if: matrix.name == 'windows'
+        run: |
+          ./dist/ConsentQuest.exe --smoke-test
+          cat dist/output/smoke_test.txt || { cat dist/output/smoke_test_error.txt; exit 1; }
+          mkdir pkg
+          cp dist/ConsentQuest.exe "pkg/ConsentQuest-$LABEL-windows.exe"
+
+      - name: Smoke test and package (macOS)
+        if: matrix.name == 'macos'
+        run: |
+          ./dist/ConsentQuest.app/Contents/MacOS/ConsentQuest --smoke-test
+          out=~/Documents/ConsentQuest/output
+          cat "$out/smoke_test.txt" || { cat "$out/smoke_test_error.txt"; exit 1; }
+          mkdir pkg
+          ditto -c -k --sequesterRsrc --keepParent dist/ConsentQuest.app "pkg/ConsentQuest-$LABEL-macos.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ConsentQuest-${{ matrix.name }}
+          path: pkg/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish downloads
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: ls -l files
+
+      - name: Release for a version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          want="v$(grep -oP 'GAME_VERSION = "\K[^"]+' game/settings.py)"
+          if [ "$GITHUB_REF_NAME" != "$want" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match GAME_VERSION ($want). Bump game/settings.py or fix the tag."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" files/* --title "Consent Quest $GITHUB_REF_NAME" --generate-notes
+
+      - name: Update the "Latest build" pre-release from main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          {
+            echo "Automatic build of \`main\` at ${GITHUB_SHA::7}. Replaced on every push; for stable versions use a numbered release."
+            echo
+            echo "**Windows:** download the .exe and double-click. If SmartScreen appears: More info -> Run anyway."
+            echo "**macOS (Apple Silicon):** unzip, move ConsentQuest.app to Applications, then right-click -> Open (or System Settings -> Privacy & Security -> Open Anyway)."
+          } > notes.md
+          gh release create latest files/* --prerelease --target "$GITHUB_SHA" \
+            --title "Latest build (main)" --notes-file notes.md
