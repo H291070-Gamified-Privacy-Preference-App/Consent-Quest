@@ -1,0 +1,4 @@
+# Windows batch files need CRLF line endings
+*.bat text eol=crlf
+# Shell scripts need LF
+*.sh text eol=lf

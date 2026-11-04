@@ -1,0 +1,31 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "decision",
+  "id": "dec_8812",
+  "subject_id": "u_7f3a",
+  "created_at": "2026-10-16T02:14:51Z",
+  "producer": { "component": "model", "version": "0.2.0" },
+  "detection_id": "det_8812",
+  "input": {
+    "data": "location.precise",
+    "recipient": "third_party.advertiser",
+    "purpose": "advertising",
+    "retention": "unknown"
+  },
+  "score": -0.6,
+  "action": "minimise",
+  "confidence": 0.58,
+  "confidence_label": "medium",
+  "mode": "observe_only",
+  "fallback_applied": false,
+  "minimisation": { "target_precision": "approximate", "transform": "round_coordinates", "keys": ["lat", "lon"] },
+  "explanation": {
+    "summary": "AdX Inc (advertising) asked for your exact location; only your city was sent.",
+    "factors": [
+      { "feature": "recipient.third_party", "contribution": -0.8 },
+      { "feature": "purpose.advertising", "contribution": -0.5 },
+      { "feature": "data.location*precision.approximate", "contribution": 0.7 }
+    ]
+  },
+  "model": { "name": "logistic_bayes", "version": "0.2.0", "profile_id": "prof_u_7f3a_16" }
+}

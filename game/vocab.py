@@ -7,23 +7,33 @@ _V = json.loads((CONTRACT_DIR / "vocabulary.json").read_text())
 VERSION = _V["vocabulary_version"]
 
 DIM_TITLES = {
-    "data": "What",
-    "precision": "How exact",
-    "recipient": "Who gets it",
-    "purpose": "Why",
-    "retention": "How long",
-    "processing": "What they do",
+    "data": "WHAT",
+    "precision": "HOW EXACT",
+    "recipient": "WHO GETS IT",
+    "purpose": "WHY",
+    "retention": "HOW LONG",
+    "processing": "WHAT THEY DO",
 }
-CARD_ORDER = ["data", "precision", "recipient", "purpose", "retention"]
+DIM_HELP = {
+    "data": "The kind of personal data the app wants.",
+    "precision": "How detailed it is. A city says less than a street; a total says nothing about you alone.",
+    "recipient": "Who receives it. The app itself, a contractor working for the app, another company, or the public.",
+    "purpose": "What it will be used for. Making the app work is different from ads, selling it, or training AI.",
+    "retention": "How long it is kept before it is deleted.",
+}
+SLIP_ORDER = ["data", "precision", "recipient", "purpose", "retention"]
 CORE = ("data", "recipient", "purpose", "retention")
-
-
-def terms(dim):
-    return list(_V["dimensions"].get(dim, {}).get("terms", {}))
+CHECKED = ("data", "recipient", "purpose", "retention", "precision")
 
 
 def known(dim, term):
     return term == "unknown" or term in _V["dimensions"].get(dim, {}).get("terms", {})
+
+
+def check_alternative(alt):
+    errs = [f"missing {d}" for d in CORE if d not in alt]
+    errs += [f"unknown {d} term '{alt[d]}'" for d in CHECKED if d in alt and not known(d, alt[d])]
+    return errs
 
 
 def label(dim, term):
@@ -38,12 +48,18 @@ def label(dim, term):
     return term.replace("_", " ").replace(".", " / ")
 
 
-def card_rows(alt):
-    """[(dimension, title, label)] for an alternative, in display order."""
-    return [(d, DIM_TITLES[d], label(d, alt[d])) for d in CARD_ORDER if d in alt]
+def slip_rows(alt):
+    """[(dimension, title, label)] in display order. Precision defaults to Exact."""
+    rows = []
+    for d in SLIP_ORDER:
+        if d == "precision":
+            rows.append((d, DIM_TITLES[d], label(d, alt.get("precision", "exact"))))
+        elif d in alt:
+            rows.append((d, DIM_TITLES[d], label(d, alt[d])))
+    return rows
 
 
 def feature_label(key):
-    """'purpose.advertising.personalised' -> 'Why: Personalised ads'."""
+    """'purpose.advertising.personalised' -> 'WHY: Personalised ads'."""
     dim, _, term = key.partition(".")
     return f"{DIM_TITLES.get(dim, dim)}: {label(dim, term)}"

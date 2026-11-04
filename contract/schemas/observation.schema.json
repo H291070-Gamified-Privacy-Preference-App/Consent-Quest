@@ -23,6 +23,11 @@
           "$ref": "common.schema.json#/$defs/term",
           "description": "single = accept or reject one option; pairwise = pick one of two; choice = pick one of n. New formats can be added without a schema change."
         },
+        "elicitation": {
+          "$ref": "common.schema.json#/$defs/term",
+          "description": "How the choice was asked. direct = an explicit permission decision (e.g. a stamp on a request slip); situated = a choice made inside a story situation; revision = a change to an earlier answer after seeing its consequence (response.replaces points to it). Omitted means direct.",
+          "default": "direct"
+        },
         "setting": {
           "type": "object",
           "description": "Narrative context shown to the player. Not scored directly but kept so context effects can be studied later.",
@@ -41,7 +46,11 @@
             "description": "One option, fully described in the shared privacy dimensions.",
             "$ref": "common.schema.json#/$defs/privacy_context_fields",
             "properties": {
-              "id": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+              "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+              "origin": {
+                "$ref": "common.schema.json#/$defs/term",
+                "description": "Where this alternative came from. requested = what the requester asked for; counter = a smaller deal the player chose instead (e.g. LIMIT); option = one of several equal options offered by the scenario. Omitted means option."
+              }
             },
             "required": ["id"],
             "unevaluatedProperties": false

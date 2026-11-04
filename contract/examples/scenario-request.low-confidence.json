@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "scenario_request",
+  "id": "req_017",
+  "subject_id": "u_7f3a",
+  "created_at": "2026-10-15T13:03:06Z",
+  "producer": { "component": "model", "version": "0.2.0" },
+  "session_id": "ses_002",
+  "status": "continue",
+  "reason": "uncertainty",
+  "targets": [
+    { "dimension": "purpose", "term": "research.ai_training", "current_confidence": 0.42 },
+    { "dimension": "precision", "term": "approximate", "current_confidence": 0.35 }
+  ],
+  "constraints": {
+    "fixed": { "data": "location", "recipient": "first_party" },
+    "vary": ["purpose", "precision"],
+    "format": "pairwise"
+  },
+  "model": { "name": "logistic_bayes", "version": "0.2.0", "profile_id": "prof_u_7f3a_16" }
+}

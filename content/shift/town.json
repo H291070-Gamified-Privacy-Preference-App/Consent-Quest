@@ -1,0 +1,14 @@
+{
+  "description": "Night-time town map in canvas pixels (640x360). If backgrounds/town_night.png exists it is drawn instead of the placeholder town; draw the buildings where these rects are. 'door' is where the player stands to interact.",
+  "background": "town_night",
+  "player_start": [310, 318],
+  "locations": [
+    { "id": "home",      "label": "Home",       "rect": [270, 236, 80, 60],  "door": [310, 304] },
+    { "id": "shop",      "label": "Cartly Mart", "rect": [40, 40, 120, 70],  "door": [100, 118] },
+    { "id": "cafe",      "label": "Byte Cafe",  "rect": [200, 40, 100, 70],  "door": [250, 118] },
+    { "id": "gym",       "label": "Pulse Gym",  "rect": [340, 40, 100, 70],  "door": [390, 118] },
+    { "id": "clinic",    "label": "Clinic",     "rect": [480, 40, 120, 70],  "door": [540, 118] },
+    { "id": "plaza",     "label": "Plaza",      "rect": [470, 200, 130, 90], "door": [535, 196] },
+    { "id": "billboard", "label": "Billboard",  "rect": [60, 200, 110, 50],  "door": [115, 258] }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "profile",
+  "id": "prof_u_7f3a_16",
+  "subject_id": "u_7f3a",
+  "created_at": "2026-10-15T13:03:06Z",
+  "model": { "name": "logistic_bayes", "version": "0.2.0", "params": { "prior_std": 1.0 } },
+  "trained_on": { "observation_count": 16, "last_observation_id": "obs_016", "vocabulary_version": "0.1.0" },
+  "bias": 0.2,
+  "features": {
+    "recipient.third_party": { "weight": -0.8, "confidence": 0.81, "n": 9 },
+    "purpose.research.ai_training": { "weight": -1.2, "confidence": 0.42, "n": 3 },
+    "purpose.service": { "weight": 0.3, "confidence": 0.77, "n": 8 },
+    "retention.indefinite": { "weight": -0.4, "confidence": 0.6, "n": 5 },
+    "data.location*precision.approximate": { "weight": 0.7, "confidence": 0.35, "n": 2 }
+  }
+}

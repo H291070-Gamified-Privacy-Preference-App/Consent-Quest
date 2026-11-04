@@ -1,36 +1,50 @@
 import pygame
 
-from . import assets
-from .settings import FPS, HEIGHT, TITLE, WIDTH
+from . import assets, audio
+from .settings import FPS, H, SCALE, TITLE, W
+
+MOUSE_EVENTS = (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION)
 
 
 class App:
     def __init__(self, args):
         pygame.init()
-        assets.init_audio()
+        audio.init()
         self.args = args
-        self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        self.window = pygame.display.set_mode((W * SCALE, H * SCALE))
+        self.screen = pygame.Surface((W, H))  # everything draws here, then it is scaled up
         pygame.display.set_caption(TITLE)
         self.clock = pygame.time.Clock()
         self.running = True
         from .scenes.title import TitleScene
-        self.scene = TitleScene(self)
+        self.scene = None
+        self.switch(TitleScene(self))
 
     def switch(self, scene):
         self.scene = scene
+        if getattr(scene, "music", None) is not None:
+            audio.music(scene.music)
 
     def quit(self):
         self.running = False
 
     def step(self, events):
-        dt = self.clock.tick(FPS) / 1000
+        dt = min(0.05, self.clock.tick(FPS) / 1000)
         for e in events:
             if e.type == pygame.QUIT:
                 self.running = False
-            else:
-                self.scene.handle(e)
+                continue
+            if e.type == pygame.KEYDOWN and e.key == pygame.K_m:
+                audio.toggle_mute()
+                continue
+            if e.type in MOUSE_EVENTS:  # window pixels -> canvas pixels
+                d = dict(e.dict, pos=(e.pos[0] // SCALE, e.pos[1] // SCALE))
+                e = pygame.event.Event(e.type, d)
+            self.scene.handle(e)
         self.scene.update(dt)
+        audio.update()
         self.scene.draw(self.screen)
+        pygame.transform.scale(self.screen, self.window.get_size(), self.window)
         pygame.display.flip()
 
     def run(self):

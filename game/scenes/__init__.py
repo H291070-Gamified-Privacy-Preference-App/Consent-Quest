@@ -1,5 +1,7 @@
 class Scene:
-    """Base scene. `buttons` is also what the autoplay bot clicks."""
+    """Base scene. `buttons` (a ui.Buttons or list) is also what the autoplay bot clicks.
+    `music` names the track to loop while the scene is active (None = leave as is)."""
+    music = None
 
     def __init__(self, app):
         self.app = app

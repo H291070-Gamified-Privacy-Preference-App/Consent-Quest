@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "observation",
+  "id": "obs_015",
+  "subject_id": "u_7f3a",
+  "created_at": "2026-10-15T13:02:40Z",
+  "session_id": "ses_002",
+  "round": 15,
+  "scenario": {
+    "scenario_id": "scn_fitness_ads",
+    "format": "single",
+    "setting": { "service_category": "fitness" },
+    "alternatives": [
+      { "id": "a", "data": "health", "recipient": "third_party.advertiser", "purpose": "advertising.personalised", "retention": "long" }
+    ]
+  },
+  "response": { "outcome": "rejected_all", "response_time_ms": 1980 }
+}

@@ -26,3 +26,15 @@ venv/
 
 .DS_Store
 Thumbs.db
+
+# Local-only assets (art you can't publish), generated audio cache, bot screenshots
+assets_local/
+.cache/
+shots/
+
+# Play data (kept locally; a sample is in examples/sample_session/)
+output/
+
+# PyInstaller build output
+build/
+dist/

@@ -1,0 +1,100 @@
+{
+  "level_id": "edu_02_loyalty_card",
+  "title": "The Loyalty Card",
+  "tagline": "Design a sneaky cookie banner, then try to get past one.",
+  "teaches": ["dark_patterns", "fair_consent", "purchase_inference", "data_matching", "withdraw_consent"],
+  "start_bg": "academy",
+  "music": "school",
+  "vars": { "profit": 0, "exposure": 0, "iq": 0 },
+  "characters": {
+    "kit":   { "name": "Kit",   "face": "kit", "sprite": "kit", "voice": 1.0 },
+    "vex":   { "name": "Vex",   "face": "vex", "sprite": "vex", "voice": 0.75 },
+    "sam":   { "name": "Sam",   "face": "sam", "sprite": "sam", "voice": 1.15 },
+    "cartly": { "name": "Cartly", "face": "cartly", "sprite": "cartly", "voice": 1.05 }
+  },
+  "nodes": [
+    { "type": "say", "speaker": "kit", "bg": "academy",
+      "text": "Welcome back! Last time you learned the four questions: WHAT, WHO, WHY and HOW LONG." },
+    { "type": "say", "speaker": "kit",
+      "text": "Today's question is different: HOW are you asked? The design of a consent pop-up can make one answer much easier than the other." },
+
+    { "type": "say", "speaker": "vex", "bg": "broker_office", "music": "shady", "hud": { "profit": "Broker profit ($k)" },
+      "text": "Ah, my favourite intern. Cartly the grocery app is our new client. Every 'Accept all' click sends us their shoppers' receipts." },
+    { "type": "say", "speaker": "vex",
+      "text": "Problem: some shoppers click 'Reject'. Your job is to design the cookie banner so fewer of them do." },
+    { "type": "toggle", "speaker": "vex", "max": 2,
+      "prompt": "Pick TWO banner tricks. Each one makes rejecting a little harder.",
+      "options": [
+        { "text": "Big bright 'Accept all', tiny grey 'Reject'", "set": { "profit": 20 },
+          "feedback": "visual interference. The eye goes straight to the big button. Rejecting is still possible, just easy to miss." },
+        { "text": "Put 'Reject all' three screens deep", "set": { "profit": 30 },
+          "feedback": "obstruction. Accepting takes one click, rejecting takes ten. Most people give up." },
+        { "text": "Reject button says 'No, I don't like saving money'", "set": { "profit": 15 },
+          "feedback": "confirmshaming. Saying no makes you feel silly." },
+        { "text": "Tick all the 'partners' boxes in advance", "set": { "profit": 25 },
+          "feedback": "pre-ticked boxes. Doing nothing counts as yes. In many places that isn't valid consent at all." }
+      ],
+      "after": "Splendid. Same question, different design, far more 'yes'. Now, what do the receipts tell us?" },
+    { "type": "lesson",
+      "title": "Lesson: dark patterns",
+      "body": "Those tricks have a name: dark patterns. They don't change what you're asked. They change how hard each answer is.\n\nPrivacy laws such as the GDPR say consent must be freely given, and refusing should be as easy as accepting. Pre-ticked boxes don't count as consent.\n\nThis is also why the Gatekeeper game gives every stamp the same size, colour and place." },
+
+    { "type": "reveal", "speaker": "vex", "bg": "map_receipts",
+      "prompt": "Here's one shopper's receipts over three months. Select each one to see what we can guess.",
+      "items": [
+        { "label": "Unscented lotion, vitamins, cotton pads", "detail": "A possible pregnancy. Maybe before she has told her own family." },
+        { "label": "Energy drinks + instant noodles at 2am, weekly", "detail": "Long nights, little money. A target for payday-loan ads." },
+        { "label": "Gluten-free bread, blood-sugar test strips", "detail": "Likely coeliac disease and diabetes. Health data, guessed from groceries." },
+        { "label": "Cat food every Friday, one bottle of wine", "detail": "Lives alone, probably. Useful to sellers... and to scammers." }
+      ] },
+    { "type": "choice", "speaker": "vex",
+      "prompt": "Now, who do we sell this profile to?",
+      "options": [
+        { "text": "A health insurer", "set": { "profit": 40 },
+          "feedback": "They'll pay well to know who might get sick. The shopper only wanted 10% off bread." },
+        { "text": "Match it with BrightBeam's location data first", "set": { "profit": 60 },
+          "feedback": "Now we know her name, her home, her habits AND her health. Combining datasets: worth more than both put together." },
+        { "text": "Nobody. This is too personal.", "set": { "iq": 1 },
+          "feedback": "...You're bad for business. But yes. None of this was ever 'shared' on purpose." }
+      ] },
+    { "type": "lesson",
+      "title": "Lesson: data matching",
+      "body": "One dataset says little. A loyalty card knows what you buy. A flashlight knows where you sleep. Put them together on one identifier and a broker knows who you are.\n\nThat's why WHO receives your data matters so much: once it reaches a broker, it can be joined with everything else they hold." },
+    { "type": "say", "speaker": "vex",
+      "text": "A profitable afternoon: ${profit}k. Off you go. Do some shopping, ha!" },
+
+    { "type": "say", "speaker": "kit", "bg": "market", "music": "school", "hud": { "exposure": "Your exposure" },
+      "text": "Switch sides. You're Sam, opening the Cartly app to order groceries. And there's the banner Vex just designed." },
+    { "type": "choice", "speaker": "cartly",
+      "prompt": "WE VALUE YOUR PRIVACY! [ ACCEPT ALL ]   (manage options)",
+      "options": [
+        { "text": "Click the big ACCEPT ALL", "set": { "exposure": 3 }, "feedback_speaker": "kit",
+          "feedback": "Fast, and very normal. Most people do. And Cartly's 'partners' include Vex." },
+        { "text": "Hunt for 'Reject all' through the menus", "set": { "iq": 1 }, "feedback_speaker": "kit",
+          "feedback": "Three screens later, found it! It shouldn't take that long. Under the GDPR, refusing should be as easy as accepting." },
+        { "text": "Close the app and shop in person", "set": { "exposure": 1 }, "feedback_speaker": "kit",
+          "feedback": "That works too, if you can. But the store's loyalty card might ask the same question at the till." }
+      ] },
+    { "type": "say", "speaker": "sam",
+      "text": "I already clicked 'Accept all' on this last year. Is it too late?" },
+    { "type": "say", "speaker": "kit",
+      "text": "Nope! Consent can be taken back at any time, and it should be as easy to withdraw as it was to give." },
+    { "type": "toggle", "speaker": "kit", "max": 2,
+      "prompt": "Pick the TWO things you'd do now. Each one undoes part of Vex's plan.",
+      "options": [
+        { "text": "Switch off 'share with partners' in settings", "set": { "iq": 1 },
+          "feedback": "this cuts WHO. Withdrawing consent stops new receipts going to Vex." },
+        { "text": "Ask Cartly to delete my purchase history", "set": { "iq": 1 },
+          "feedback": "this cuts HOW LONG. That's the right to erasure. Cartly has to delete it unless it has another legal reason to keep it." },
+        { "text": "Keep the card, but only for in-store discounts", "set": { "iq": 1 },
+          "feedback": "this cuts WHY. That's the deal you actually wanted: discounts, not profiling." },
+        { "text": "Pay cash for the sensitive things",
+          "feedback": "this cuts WHAT. It works, but it puts the effort on you, not on the company." }
+      ],
+      "after": "There's no perfect answer. Some people happily trade receipts for 10% off. What matters is that it's a fair choice." },
+    { "type": "lesson",
+      "title": "Chapter complete: The Loyalty Card",
+      "body": "Privacy IQ: {iq} / 4\nAs the broker you earned ${profit}k. As Sam, your exposure ended at {exposure}.\n\nDARK PATTERNS - designs that make one answer harder\nFAIR CONSENT - refusing as easy as accepting, no pre-ticked boxes\nINFERENCE - receipts reveal health, money and life events\nDATA MATCHING - datasets joined together reveal who you are\nWITHDRAW - you can take consent back at any time" },
+    { "type": "end" }
+  ]
+}

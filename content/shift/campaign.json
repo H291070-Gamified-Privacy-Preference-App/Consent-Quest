@@ -1,0 +1,319 @@
+{
+  "campaign_id": "gatekeeper_v1",
+  "title": "The Gatekeeper",
+  "description": "By day you guard your phone's data gate and stamp each app's request. By night you walk the town, make everyday choices and run into what your stamps did. Every stamp and every night choice is an observation.",
+  "design_rules": [
+    "No stamp or choice is rewarded or punished by score, money or progress. The only results are story consequences.",
+    "For every request with consequences, both the sharing branch and the protective branch have one: a gain and a cost on each side.",
+    "App replies after a stamp are neutral and the same for every stamp (see default_replies).",
+    "Night options are shown in random order (reject and unsure stay at the bottom). The order is logged."
+  ],
+  "default_replies": {
+    "allow": "Okay. Stamp noted.",
+    "limit": "Okay. I'll work within that.",
+    "deny": "Okay. Stamp noted.",
+    "hold": "Okay. I'll come back tomorrow."
+  },
+  "days": [
+    {
+      "day": 1,
+      "name": "Monday",
+      "briefing": [
+        ["kit", "Morning, rookie! Welcome to your first shift at the Data Gate."],
+        ["kit", "Every app on your phone has to pass through this window. Each one hands you a request slip."],
+        ["kit", "The slip says WHAT they want, WHO gets it, WHY, and HOW LONG they keep it. Point at any line to see what it means."],
+        ["kit", "Then you stamp it. ALLOW, LIMIT, DENY, or HOLD if you're not sure yet. LIMIT lets you pick a smaller deal the app also accepts."],
+        ["kit", "There are no wrong stamps here. Your stamps become your privacy profile, so stamp what you'd really choose."],
+        ["kit", "After your shift you're free to walk around town. You might see what your stamps did. Ready? Here comes the first one."]
+      ],
+      "requests": [
+        {
+          "id": "d1_waypoint", "app": "waypoint", "role": "benign",
+          "scenario_id": "chk_waypoint_directions",
+          "say": "Hi! I need to know where you are to give you directions.",
+          "pitch": "Turn-by-turn directions",
+          "request": { "data": "location.precise", "recipient": "first_party", "purpose": "service", "retention": "session" },
+          "limits": [ { "id": "approx", "label": "City-level only (directions get rough)", "changes": { "data": "location.approximate", "precision": "approximate" } } ]
+        },
+        {
+          "id": "d1_pulse", "app": "pulse", "role": "risky",
+          "scenario_id": "chk_pulse_ads",
+          "say": "I'd like to share your workouts with our sponsors. You'd get coaching and discounts.",
+          "pitch": "Free coaching + 20% off running gear",
+          "request": { "data": "health", "recipient": "third_party.advertiser", "purpose": "advertising.personalised", "retention": "long" },
+          "limits": [ { "id": "short", "label": "Delete it after 30 days", "changes": { "retention": "short" } } ]
+        },
+        {
+          "id": "d1_dailybyte", "app": "dailybyte", "role": "benign",
+          "scenario_id": "chk_dailybyte_analytics",
+          "say": "We want to count which articles you read, so we know what to write more of.",
+          "pitch": "Better news coverage",
+          "request": { "data": "browsing.history", "recipient": "processor", "purpose": "analytics", "retention": "short" },
+          "limits": [ { "id": "agg", "label": "Only as part of a total (no personal record)", "changes": { "precision": "aggregated" } } ]
+        },
+        {
+          "id": "d1_skyline", "app": "skyline", "role": "risky",
+          "scenario_id": "chk_skyline_ads",
+          "say": "Storm alerts for your exact street. Our ad partners see your location too. That pays for the app.",
+          "pitch": "Street-level storm alerts, free",
+          "request": { "data": "location.precise", "recipient": "third_party.advertiser", "purpose": "advertising", "retention": "short" },
+          "limits": [ { "id": "approx", "label": "City-level only (alerts for your city)", "changes": { "data": "location.approximate", "precision": "approximate" } } ]
+        },
+        {
+          "id": "d1_brightbeam", "app": "brightbeam", "role": "risky",
+          "scenario_id": "chk_brightbeam_broker",
+          "say": "Flashlight here! I'd like your location every few minutes. A data company buys it, and that keeps me free.",
+          "pitch": "A free flashlight",
+          "request": { "data": "location.precise", "recipient": "third_party.data_broker", "purpose": "sale", "retention": "indefinite" },
+          "limits": []
+        }
+      ],
+      "night": {
+        "music": "night",
+        "intro": [ ["you", "Shift's over. The town's lit up. Juno said to meet at the plaza, and I need groceries."] ],
+        "events": [
+          {
+            "id": "n1_loyalty", "at": "shop", "required": true, "speaker": "mo",
+            "scenario_id": "town_cartly_loyalty", "service_category": "shopping",
+            "lines": [ ["mo", "Evening! That's 23.40. Want a Cartly card? Here's the leaflet."] ],
+            "prompt": "Sign up for the Cartly card?",
+            "alternatives": [
+              { "id": "a", "label": "Full card: 10% off everything", "data": "financial.purchases", "recipient": "third_party", "purpose": "marketing", "retention": "long" },
+              { "id": "b", "label": "Email receipts only", "data": "contact.email", "recipient": "first_party", "purpose": "service", "retention": "short" }
+            ],
+            "reject": "No thanks", "unsure": "Maybe next time",
+            "after": [ ["mo", "Sure thing. Have a good night!"] ]
+          },
+          {
+            "id": "n1_juno_location", "at": "plaza", "required": true, "speaker": "juno",
+            "scenario_id": "town_juno_live_location", "service_category": "social_media",
+            "lines": [ ["juno", "There you are! Hey, it's late. Want to share your live location with me so I know you got home?"] ],
+            "prompt": "Share your live location with Juno?",
+            "alternatives": [
+              { "id": "a", "label": "Just for tonight", "data": "location.precise", "recipient": "contacts", "purpose": "service", "retention": "session" },
+              { "id": "b", "label": "Always on, until I turn it off", "data": "location.precise", "recipient": "contacts", "purpose": "service", "retention": "until_withdrawn" }
+            ],
+            "reject": "No, I'll text you", "unsure": "Let me think",
+            "after": [ ["juno", "Got it. See you tomorrow!"] ]
+          }
+        ],
+        "consequences": [
+          { "id": "c1_waypoint_ok", "when": { "d1_waypoint": ["allow"] }, "at": "start", "tone": "gain",
+            "lines": [ ["phone", "Waypoint: Plaza is 4 minutes away. Turn left at the cafe."] ] },
+          { "id": "c1_waypoint_rough", "when": { "d1_waypoint": ["limit"] }, "at": "start", "tone": "mixed",
+            "lines": [ ["phone", "Waypoint: The plaza is somewhere in this part of town. Good luck!"], ["you", "Rough directions. I'll manage."] ] },
+          { "id": "c1_waypoint_off", "when": { "d1_waypoint": ["deny", "hold"] }, "at": "start", "tone": "cost",
+            "lines": [ ["phone", "Waypoint: Location is off. Directions aren't available."], ["you", "I'll find the plaza the old way. Nobody knows where I'm going tonight, at least."] ] },
+          { "id": "c1_pulse_ad", "when": { "d1_pulse": ["allow", "limit"] }, "at": "billboard", "tone": "mixed",
+            "lines": [ ["you", "The billboard changes as I walk past..."], ["phone", "TRAINING FOR A 10K? Your heart rate says you need new shoes! 20% off at Stride."], ["you", "That's a good deal. But how does a billboard know my heart rate?"] ],
+            "revise": "d1_pulse" },
+          { "id": "c1_pulse_locked", "when": { "d1_pulse": ["deny", "hold"] }, "at": "gym", "tone": "mixed",
+            "lines": [ ["phone", "Pulse: Coaching needs workout sharing. Basic tracking still works."], ["you", "No coaching tips. My workouts stay mine, though."] ],
+            "revise": "d1_pulse" },
+          { "id": "c1_brightbeam_quote", "when": { "d1_brightbeam": ["allow"] }, "at": "start", "tone": "cost",
+            "lines": [ ["phone", "New email: 'Your car insurance quote has changed. Our partners noticed lots of late-night trips.'"], ["you", "...I don't even drive at night. Who told them that?"] ],
+            "revise": "d1_brightbeam" },
+          { "id": "c1_brightbeam_fine", "when": { "d1_brightbeam": ["deny", "hold"] }, "at": "start", "tone": "mixed",
+            "lines": [ ["phone", "BrightBeam: Upgrade to Pro for $1.99 to remove ads!"], ["you", "The flashlight still works. Just more ads now."] ] }
+        ]
+      }
+    },
+    {
+      "day": 2,
+      "name": "Tuesday",
+      "briefing": [
+        ["kit", "Day two! Same window, new faces."],
+        ["kit", "Anything you put on HOLD yesterday comes back first. You can answer it now, or hold it again."]
+      ],
+      "requests": [
+        {
+          "id": "d2_chatter", "app": "chatter", "role": "benign",
+          "scenario_id": "chk_chatter_contacts",
+          "say": "Can I keep your contact list? Then I can keep suggesting people you know.",
+          "pitch": "Find friends on Chatter",
+          "request": { "data": "social", "recipient": "first_party", "purpose": "marketing", "retention": "indefinite" },
+          "limits": [
+            { "id": "once", "label": "Match friends once, then forget the list", "changes": { "purpose": "service", "retention": "session" } }
+          ]
+        },
+        {
+          "id": "d2_cartly", "app": "cartly", "role": "risky",
+          "scenario_id": "chk_cartly_sale",
+          "say": "We'd like to sell your shopping history to a data company. You get 5% cashback on every order.",
+          "pitch": "5% cashback",
+          "request": { "data": "financial.purchases", "recipient": "third_party.data_broker", "purpose": "sale", "retention": "indefinite" },
+          "limits": [
+            { "id": "inhouse", "label": "Keep it in Cartly, for recommendations only (no cashback)", "changes": { "recipient": "first_party", "purpose": "personalisation.recommendations", "retention": "long" } }
+          ]
+        },
+        {
+          "id": "d2_hearth", "app": "hearth", "role": "risky",
+          "scenario_id": "chk_hearth_voice_training",
+          "say": "Hello. May a contractor keep your voice commands to train our voice AI? You'd get new features first.",
+          "pitch": "Early access to new features",
+          "request": { "data": "communications", "recipient": "processor", "purpose": "research.ai_training", "retention": "long" },
+          "limits": [ { "id": "short", "label": "Delete recordings after 30 days", "changes": { "retention": "short" } } ]
+        },
+        {
+          "id": "d2_spark", "app": "spark", "role": "benign",
+          "scenario_id": "chk_spark_face_verify",
+          "say": "Before you can match, a verification company checks your face is real. We delete the scan after 30 days.",
+          "pitch": "A verified badge on your profile",
+          "request": { "data": "biometric", "recipient": "processor", "purpose": "security.fraud_prevention", "retention": "short" },
+          "limits": []
+        },
+        {
+          "id": "d2_pixelquest", "app": "pixelquest", "role": "risky",
+          "scenario_id": "chk_pixelquest_tracking",
+          "say": "I'm free to play! An ad network tracks your device so the ads fit you.",
+          "pitch": "Free game with personalised ads",
+          "request": { "data": "identifier.device", "recipient": "third_party.advertiser", "purpose": "advertising.personalised", "retention": "long" },
+          "limits": [ { "id": "generic", "label": "General ads only, no tracking", "changes": { "purpose": "advertising", "retention": "session" } } ]
+        }
+      ],
+      "night": {
+        "music": "night",
+        "intro": [ ["you", "Tuesday night. The cafe has free wifi, and someone's doing a survey in the plaza."] ],
+        "events": [
+          {
+            "id": "n2_wifi", "at": "cafe", "required": true, "speaker": "barista",
+            "scenario_id": "town_cafe_wifi", "service_category": "food_drink",
+            "lines": [ ["barista", "Free wifi tonight! Just log in on the screen."] ],
+            "prompt": "How do you log in to the free wifi?",
+            "alternatives": [
+              { "id": "a", "label": "Log in with Chatter (one tap)", "data": "social", "recipient": "third_party.advertiser", "purpose": "advertising.personalised", "retention": "long" },
+              { "id": "b", "label": "Sign up with my email", "data": "contact.email", "recipient": "first_party", "purpose": "marketing", "retention": "until_withdrawn" }
+            ],
+            "reject": "Use my mobile data instead", "unsure": "Skip it for now",
+            "after": [ ["barista", "Enjoy your drink!"] ]
+          },
+          {
+            "id": "n2_survey", "at": "plaza", "required": true, "speaker": "surveyor",
+            "scenario_id": "town_council_steps", "service_category": "government",
+            "lines": [ ["surveyor", "Hi! The council is planning new parks. Would you share your step counts so we know where people walk?"] ],
+            "prompt": "Share your step data with the council?",
+            "alternatives": [
+              { "id": "a", "label": "Only as part of a city-wide total", "data": "health", "precision": "aggregated", "recipient": "third_party", "purpose": "research", "retention": "long" },
+              { "id": "b", "label": "My full daily records, kept for future studies", "data": "health", "precision": "exact", "recipient": "third_party", "purpose": "research", "retention": "indefinite" }
+            ],
+            "reject": "No thanks", "unsure": "I'm not sure",
+            "after": [ ["surveyor", "Thanks for stopping by!"] ]
+          }
+        ],
+        "consequences": [
+          { "id": "c2_chatter_suggest", "when": { "d2_chatter": ["allow"] }, "at": "start", "tone": "mixed",
+            "lines": [ ["phone", "Chatter: 3 people you may know! Juno, Mo... and Dr. Lim (your dentist)."], ["you", "Easy to find friends. And my dentist."] ],
+            "revise": "d2_chatter" },
+          { "id": "c2_chatter_manual", "when": { "d2_chatter": ["limit", "deny", "hold"] }, "at": "plaza", "tone": "mixed",
+            "lines": [ ["juno", "Why didn't Chatter suggest me? I had to search for your name!"], ["you", "Sorry! At least it doesn't keep my whole contact list."] ] },
+          { "id": "c2_cartly_mail", "when": { "d2_cartly": ["allow"] }, "at": "home", "tone": "mixed",
+            "lines": [ ["you", "The cashback paid out: $4.10. And there are three new flyers in my mailbox."], ["phone", "'Pre-approved loan for people who love snacks!' 'Diabetes test kit, 30% off!'"], ["you", "...Do they know what I buy?"] ],
+            "revise": "d2_cartly" },
+          { "id": "c2_cartly_none", "when": { "d2_cartly": ["limit", "deny", "hold"] }, "at": "shop", "tone": "mixed",
+            "lines": [ ["mo", "No cashback on your account, I'm afraid. Want to change your settings?"], ["you", "I'll pay full price. My receipts stay with Cartly."] ],
+            "revise": "d2_cartly" },
+          { "id": "c2_hearth_news", "when": { "d2_hearth": ["allow", "limit"] }, "at": "cafe", "tone": "cost",
+            "lines": [ ["barista", "Did you see the news? Contractors at a speaker company listened to people's recordings. Arguments, singing, everything."], ["you", "Hearth uses a contractor too..."] ],
+            "revise": "d2_hearth" },
+          { "id": "c2_hearth_early", "when": { "d2_hearth": ["deny", "hold"] }, "at": "home", "tone": "mixed",
+            "lines": [ ["phone", "Hearth: New feature 'Recipe Mode' is out for early-access users. Coming to you soon!"], ["you", "Not first in line. My recordings aren't kept, though."] ] }
+        ]
+      }
+    },
+    {
+      "day": 3,
+      "name": "Wednesday",
+      "briefing": [
+        ["kit", "Last shift of the week! Tonight's the festival. Let's get through the queue."]
+      ],
+      "requests": [
+        {
+          "id": "d3_vaultly", "app": "vaultly", "role": "risky",
+          "scenario_id": "chk_vaultly_partners",
+          "say": "If partner companies can use your spending to send you offers, your savings get +0.5% interest.",
+          "pitch": "+0.5% interest on savings",
+          "request": { "data": "financial", "recipient": "third_party", "purpose": "marketing", "retention": "long" },
+          "limits": [ { "id": "inhouse", "label": "Vaultly's own offers only (no bonus interest)", "changes": { "recipient": "first_party" } } ]
+        },
+        {
+          "id": "d3_medibook", "app": "medibook", "role": "benign",
+          "scenario_id": "chk_medibook_research",
+          "say": "A university wants to study health records like yours to improve care. They'd keep them for future studies.",
+          "pitch": "Helps medical research",
+          "request": { "data": "health", "recipient": "third_party", "purpose": "research", "retention": "indefinite" },
+          "limits": [ { "id": "anon", "label": "Only as anonymous totals, deleted after the study", "changes": { "precision": "aggregated", "retention": "long" } } ]
+        },
+        {
+          "id": "d3_zoomride", "app": "zoomride", "role": "benign",
+          "scenario_id": "chk_zoomride_trips",
+          "say": "If a partner can study your trips for a year, your rides are 10% cheaper.",
+          "pitch": "10% off every ride",
+          "request": { "data": "location.precise", "recipient": "processor", "purpose": "analytics", "retention": "long" },
+          "limits": [ { "id": "short", "label": "Delete trips after 30 days (no discount)", "changes": { "retention": "short", "purpose": "service", "recipient": "first_party" } } ]
+        },
+        {
+          "id": "d3_snapfilter", "app": "snapfilter", "role": "risky",
+          "scenario_id": "chk_snapfilter_faces",
+          "say": "Your selfies help another company train face AI. In return, all premium filters are free!",
+          "pitch": "All premium filters free",
+          "request": { "data": "biometric", "recipient": "third_party", "purpose": "research.ai_training", "retention": "indefinite" },
+          "limits": [ { "id": "local", "label": "Use my face only to run the filter, then delete it", "changes": { "recipient": "first_party", "purpose": "service", "retention": "session" } } ]
+        },
+        {
+          "id": "d3_waypoint_ai", "app": "waypoint", "role": "risky",
+          "scenario_id": "chk_waypoint_ai",
+          "say": "Me again! A partner wants to keep your location history forever, to train traffic-prediction AI.",
+          "pitch": "Live traffic predictions",
+          "request": { "data": "location.precise", "recipient": "third_party", "purpose": "research.ai_training", "retention": "indefinite" },
+          "limits": [ { "id": "approx", "label": "City-level only, deleted after a year", "changes": { "data": "location.approximate", "precision": "approximate", "retention": "long" } } ]
+        }
+      ],
+      "night": {
+        "music": "night",
+        "intro": [ ["you", "Festival night! Music in the plaza. And the clinic texted me about my check-up."] ],
+        "events": [
+          {
+            "id": "n3_photo", "at": "plaza", "required": true, "speaker": "host",
+            "scenario_id": "town_festival_photo", "service_category": "events",
+            "lines": [ ["host", "Say cheese! Great photo! Want to share it?"] ],
+            "prompt": "Where should your festival photo go?",
+            "alternatives": [
+              { "id": "a", "label": "On the public festival wall (and in next year's ads)", "data": "media.photo", "recipient": "public", "purpose": "marketing", "retention": "indefinite" },
+              { "id": "b", "label": "Send it to my friends only", "data": "media.photo", "recipient": "contacts", "purpose": "service", "retention": "short" }
+            ],
+            "reject": "Delete it", "unsure": "Decide later",
+            "after": [ ["host", "Enjoy the festival!"] ]
+          },
+          {
+            "id": "n3_reminders", "at": "clinic", "required": true, "speaker": "reception",
+            "scenario_id": "town_clinic_sms", "service_category": "health",
+            "lines": [ ["reception", "Hi! Before your check-up: would you like appointment reminders by text?"] ],
+            "prompt": "Get text reminders from the clinic?",
+            "alternatives": [
+              { "id": "a", "label": "Reminders only", "data": "contact.phone", "recipient": "first_party", "purpose": "service", "retention": "until_withdrawn" },
+              { "id": "b", "label": "Reminders + health tips from partner companies", "data": "contact.phone", "recipient": "third_party", "purpose": "marketing", "retention": "long" }
+            ],
+            "reject": "No texts, thanks", "unsure": "Ask me next time",
+            "after": [ ["reception", "Noted. See you soon!"] ]
+          }
+        ],
+        "consequences": [
+          { "id": "c3_vaultly_mail", "when": { "d3_vaultly": ["allow"] }, "at": "home", "tone": "mixed",
+            "lines": [ ["phone", "Vaultly: +$3.20 interest this month! Also: 6 new offers from partners."], ["you", "More money. More junk mail."] ],
+            "revise": "d3_vaultly" },
+          { "id": "c3_vaultly_plain", "when": { "d3_vaultly": ["limit", "deny", "hold"] }, "at": "home", "tone": "mixed",
+            "lines": [ ["phone", "Vaultly: +$1.10 interest this month."], ["you", "Less interest. But my spending stays at the bank."] ] },
+          { "id": "c3_medibook_poster", "when": { "d3_medibook": ["allow", "limit"] }, "at": "clinic", "tone": "gain",
+            "lines": [ ["reception", "See that poster? The study found a better way to spot early diabetes. Thanks to everyone who took part!"] ] },
+          { "id": "c3_snapfilter_leak", "when": { "d3_snapfilter": ["allow"] }, "at": "plaza", "tone": "cost",
+            "lines": [ ["juno", "Did you hear? A face-AI company had a data leak. Millions of selfies. SnapFilter sends them photos..."], ["you", "My premium filters do look great, though..."] ],
+            "revise": "d3_snapfilter" },
+          { "id": "c3_snapfilter_basic", "when": { "d3_snapfilter": ["limit", "deny", "hold"] }, "at": "plaza", "tone": "mixed",
+            "lines": [ ["juno", "Ooh, where did you get that sparkly filter? Oh, it's premium. Never mind."], ["you", "Basic filters for me. My face stays on my phone."] ] },
+          { "id": "c3_waypoint_traffic", "when": { "d3_waypoint_ai": ["allow", "limit"] }, "at": "start", "tone": "gain",
+            "lines": [ ["phone", "Waypoint: Heavy traffic near the plaza tonight. Walking is faster!"] ] }
+        ]
+      }
+    }
+  ]
+}

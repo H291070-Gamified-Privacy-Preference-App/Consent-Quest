@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "detection",
+  "id": "det_8812",
+  "subject_id": "u_7f3a",
+  "created_at": "2026-10-16T02:14:51Z",
+  "producer": { "component": "detector", "version": "0.1.0" },
+  "request": {
+    "method": "GET",
+    "host": "adx.net",
+    "path": "/collect",
+    "page_origin": "somesite.com",
+    "third_party": true,
+    "resource_type": "image",
+    "client": "browser"
+  },
+  "context": {
+    "data": "location.precise",
+    "recipient": "third_party.advertiser",
+    "purpose": "advertising",
+    "retention": "unknown",
+    "recipient_name": "AdX Inc",
+    "recipient_domain": "adx.net"
+  },
+  "field_confidence": { "data": 0.93, "recipient": 0.99, "purpose": 0.9, "retention": 0.0 },
+  "data_locations": [
+    { "where": "query", "key": "lat", "data": "location.precise", "precision": "exact" },
+    { "where": "query", "key": "lon", "data": "location.precise", "precision": "exact" },
+    { "where": "query", "key": "uid", "data": "identifier.account" }
+  ],
+  "evidence": [
+    { "method": "tracker_radar", "source_label": "Advertising", "detail": "adx.net listed with owner AdX Inc", "confidence": 0.99 },
+    { "method": "classifier", "detail": "lat/lon parameter pair with 5 decimal places", "confidence": 0.93 }
+  ]
+}

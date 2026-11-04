@@ -1,59 +1,68 @@
-# Assets needed
+# Assets
 
-Every image below is currently a generated placeholder. Drop a PNG at the listed path and it replaces the placeholder automatically (it is scaled to the listed size if it differs). After each run, `output/missing_assets.txt` lists the placeholders that were actually drawn.
+Everything below is a generated placeholder until you add a file. The game checks **`assets_local/` first, then `assets/`**, using the same sub-paths. `assets_local/` is git-ignored: put art you can't publish there (for example Undertale/Deltarune rips for personal testing), and put art you own or that has an open licence in `assets/`.
 
-## Backgrounds — `assets/backgrounds/<name>.png`, 1280×720
+After each run, `output/missing_assets.txt` lists every placeholder that was drawn or played.
 
-The bottom ~210 px sits behind the dialogue box or answer buttons, so keep important detail in the upper part.
+## Style
 
-| Name | Used in | What it should show |
-|---|---|---|
-| `title` | Title screen | Key art for the game |
-| `academy` | Education intro | Kit's classroom / training hall |
-| `broker_office` | Education, broker half | Shadowmart Data Co. — shady data-trading office, screens of maps and numbers |
-| `map_city` | Education, inference reveal | City map with location pings (home, office, clinic, place of worship, flat) |
-| `bedroom` | Education, user half | Dark bedroom during a power cut, phone glow |
-| `bazaar` | Extraction intro, archetype, results | The Data Bazaar: a market street where each stall is an app |
-| `city_street` | Waypoint (navigation) | Unfamiliar city street at dusk |
-| `gym` | Pulse (fitness) | Gym / running track |
-| `market` | Cartly (shopping) | Supermarket or market aisle |
-| `plaza` | Chatter (social) | Busy public square |
-| `living_room` | Hearth (smart speaker) | Living room with a smart speaker |
-| `cafe` | Daily Byte (news) | Daytime café |
-| `rooftop` | Skyline (weather) | Rooftop with storm clouds |
-| `cafe_night` | Spark (dating) | Evening café / bar |
-| `bank` | Vaultly (banking) | Bank interior |
-| `arcade` | PixelQuest (gaming) | Arcade / game room |
-| `clinic` | MediBook (health) | Clinic waiting room |
-| `street_night` | Zoom Ride (transport) | Street at night, cars passing |
+The game draws on a **640×360 canvas** and scales it up 2× with nearest-neighbour filtering, so art should be pixel art at canvas size (one art pixel = one canvas pixel). PNGs with transparency for everything except backgrounds. A file at the wrong size is scaled to fit, but that blurs pixel art, so match the sizes below.
 
-## Portraits — `assets/portraits/<name>.png`, 360×480, transparent background
+## Backgrounds — `backgrounds/<name>.png`, 640×360
 
-Character portraits are drawn bottom-left above the dialogue box; app mascots are drawn small (105×140) next to the deal header, so they should read at that size.
+The bottom 90 px sits behind the text box in story scenes.
 
-| Name | Role |
+| Name | Where |
 |---|---|
-| `kit` | Guide character in both modes (friendly mentor) |
-| `vex` | Shadowmart's data-broker boss (charming villain) |
-| `sam` | The everyday user the player plays in the second half |
-| `brightbeam` | The flashlight app's permission pop-up (could be a phone screen) |
-| `waypoint`, `pulse`, `cartly`, `chatter`, `hearth`, `dailybyte`, `skyline`, `spark`, `vaultly`, `pixelquest`, `medibook`, `zoomride` | Stall-keeper mascots for each app in the Bazaar |
+| `title` | Title screen |
+| `academy` | Education hub + chapter openings |
+| `broker_office` | Ch.1 broker side (Shadowmart) |
+| `map_city` | Ch.1 location-ping reveal |
+| `bedroom` | Ch.1 user side, power cut |
+| `map_receipts` | Ch.2 receipt reveal (a pile of receipts / basket) |
+| `market` | Ch.2 user side (Cartly app / shop) |
+| `voxlab` | Ch.3 broker side (voice-labelling office) |
+| `living_room` | Ch.3 Grandma's living room |
+| `booth` | Day shift: inside the Data Gate booth (the window, slip and stamps are drawn on top at fixed spots, so keep it plain) |
+| `town_night` | Night town. **Must match the building rectangles in `content/shift/town.json`** (buildings drawn by code are hidden once this file exists; labels are still drawn) |
+| `results` | Results screen |
+| `bazaar`, `cafe`, `cafe_night`, `city_street`, `clinic`, `gym`, `rooftop`, `street_night`, … | Calibrate preview, one per scenario (`background` field in `content/calibration/scenarios.json`) |
 
-## Icons — `assets/icons/<name>.png`, 48×48 (drawn at 28×28 on cards, 120×120 for archetypes)
+## Sprites — `sprites/<name>.png`, 96×96
 
-| Name | Meaning |
+Standing characters. Apps appear in the booth window; story characters stand bottom-left in education scenes.
+
+- Story: `kit`, `vex`, `sam`, `grandma`, `brightbeam`, `cartly`, `hearth`
+- Apps at the gate: `waypoint`, `pulse`, `skyline`, `dailybyte`, `brightbeam`, `chatter`, `cartly`, `hearth`, `spark`, `pixelquest`, `vaultly`, `medibook`, `zoomride`, `snapfilter`
+- Player in the town: `player` — drawn at **24×32**, facing right (flipped for left). Without it a small placeholder person is drawn.
+
+## Faces — `faces/<name>.png`, 48×48
+
+Portrait inside the text box (Undertale-style). One per speaker: every sprite name above, plus `you`, `phone`, `juno`, `mo`, `barista`, `surveyor`, `host`, `reception`. Apps also use their face at 32×32 on the ID card.
+
+## Icons — `icons/<name>.png`, 16×16
+
+- Slip rows: `dim_data`, `dim_precision`, `dim_recipient`, `dim_purpose`, `dim_retention`
+- Archetype badges (drawn at 64×64, so 64×64 source art is best): `arch_vault_guardian`, `arch_context_keeper`, `arch_negotiator`, `arch_pragmatist`, `arch_open_book`
+
+## Music — `bgm/<name>.ogg` (or `.wav` / `.mp3`), looping
+
+`title`, `school` (Academy, user-side scenes, Calibrate), `shady` (broker scenes), `day` (gate shift), `night` (town), `report` (gate log, results). Placeholders are synthesized chiptune, generated once and cached in `.cache/audio/`.
+
+## Sound effects — `sfx/<name>.wav` (or `.ogg`)
+
+| Name | When |
 |---|---|
-| `dim_data` | WHAT (data type) |
-| `dim_precision` | HOW EXACT |
-| `dim_recipient` | WHO gets it |
-| `dim_purpose` | WHY |
-| `dim_retention` | HOW LONG |
-| `arch_vault_guardian`, `arch_context_keeper`, `arch_pragmatist`, `arch_open_book` | Archetype badges (bigger source art, e.g. 256×256, recommended) |
+| `blip` | Text typing. Played at a different pitch for each speaker (`voice` in the content files) |
+| `move` | Menu cursor moves |
+| `select` | Button pressed |
+| `cancel` | Back out of a menu |
+| `stamp` | Any stamp, and Calibrate answers. **Keep one sound for all four stamps** so no answer feels better than another |
+| `slide` | An app walks up to the window |
+| `reveal` | Reveal item opened, lesson card |
+| `buzz` | Phone notification at night |
+| `door` | Entering a building, going to bed |
 
-## Fonts — `assets/fonts/`
+## Fonts — `fonts/`
 
-`body.ttf` (dialogue, cards, buttons) and `title.ttf` (headings). Without them pygame's default font is used.
-
-## Sound effects — `assets/sfx/<name>.wav` (optional)
-
-`click` (any button), `confirm` (answer locked in), `reveal` (reveal item opened).
+`body.ttf` (VT323) and `title.ttf` (Press Start 2P), both under the SIL Open Font License (licence files next to them), so they can stay in the repo. Swap in your own the same way.

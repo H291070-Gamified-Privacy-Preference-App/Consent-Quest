@@ -55,7 +55,7 @@ def validate_scenario(s):
 
 
 def load_bank(filename):
-    data = json.loads((CONTENT_DIR / "extraction" / filename).read_text())
+    data = json.loads((CONTENT_DIR / "calibration" / filename).read_text())
     items = data["scenarios"]
     for s in items:
         problems = validate_scenario(s)

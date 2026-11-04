@@ -1,0 +1,277 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "profile",
+  "id": "prof_20261029_191529_75dc",
+  "subject_id": "u_aa052f44",
+  "created_at": "2026-10-29T11:15:57Z",
+  "producer": {
+    "component": "game",
+    "version": "0.2.0"
+  },
+  "model": {
+    "name": "tally_baseline",
+    "version": "0.2.0",
+    "params": {
+      "confidence": "n/(n+3)",
+      "parents_included": true,
+      "revisions": "latest_wins"
+    }
+  },
+  "trained_on": {
+    "observation_count": 27,
+    "last_observation_id": "obs_20261029_191529_75dc_026",
+    "vocabulary_version": "0.2.0"
+  },
+  "bias": -0.158,
+  "features": {
+    "data.biometric": {
+      "weight": 1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "data.browsing": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "data.browsing.history": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "data.communications": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "data.contact": {
+      "weight": -1.0,
+      "confidence": 0.5,
+      "n": 3
+    },
+    "data.contact.email": {
+      "weight": -1.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "data.contact.phone": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "data.financial": {
+      "weight": 0.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "data.financial.purchases": {
+      "weight": 0.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "data.identifier": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "data.identifier.device": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "data.location": {
+      "weight": -1.0,
+      "confidence": 0.571,
+      "n": 4
+    },
+    "data.location.approximate": {
+      "weight": -0.333,
+      "confidence": 0.5,
+      "n": 3
+    },
+    "data.location.precise": {
+      "weight": -0.667,
+      "confidence": 0.667,
+      "n": 6
+    },
+    "data.media": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "data.media.photo": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "data.social": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "precision.aggregated": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "precision.approximate": {
+      "weight": -0.333,
+      "confidence": 0.5,
+      "n": 3
+    },
+    "purpose.advertising": {
+      "weight": -1.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "purpose.advertising.personalised": {
+      "weight": -1.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "purpose.analytics": {
+      "weight": -1.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "purpose.marketing": {
+      "weight": -0.6,
+      "confidence": 0.625,
+      "n": 5
+    },
+    "purpose.personalisation": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "purpose.personalisation.recommendations": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "purpose.research": {
+      "weight": -1.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "purpose.research.ai_training": {
+      "weight": -1.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "purpose.sale": {
+      "weight": -1.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "purpose.security": {
+      "weight": 1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "purpose.security.fraud_prevention": {
+      "weight": 1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "purpose.service": {
+      "weight": -0.667,
+      "confidence": 0.667,
+      "n": 6
+    },
+    "recipient.contacts": {
+      "weight": -1.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "recipient.first_party": {
+      "weight": -0.667,
+      "confidence": 0.667,
+      "n": 6
+    },
+    "recipient.processor": {
+      "weight": -0.5,
+      "confidence": 0.571,
+      "n": 4
+    },
+    "recipient.public": {
+      "weight": -1.0,
+      "confidence": 0.25,
+      "n": 1
+    },
+    "recipient.third_party": {
+      "weight": -0.75,
+      "confidence": 0.727,
+      "n": 8
+    },
+    "recipient.third_party.advertiser": {
+      "weight": -1.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "recipient.third_party.data_broker": {
+      "weight": -1.0,
+      "confidence": 0.4,
+      "n": 2
+    },
+    "retention.indefinite": {
+      "weight": -1.0,
+      "confidence": 0.625,
+      "n": 5
+    },
+    "retention.long": {
+      "weight": -0.4,
+      "confidence": 0.769,
+      "n": 10
+    },
+    "retention.session": {
+      "weight": -0.333,
+      "confidence": 0.5,
+      "n": 3
+    },
+    "retention.short": {
+      "weight": -0.75,
+      "confidence": 0.727,
+      "n": 8
+    },
+    "retention.until_withdrawn": {
+      "weight": -1.0,
+      "confidence": 0.5,
+      "n": 3
+    }
+  },
+  "ext": {
+    "session_id": "ses_20261029_191529_75dc",
+    "outcome_counts": {
+      "selected": 8,
+      "rejected_all": 11,
+      "unsure": 4
+    },
+    "observations_used": 23,
+    "archetype": {
+      "id": "pragmatist",
+      "name": "The Pragmatist",
+      "description": "You weigh each request on its merits. Sometimes the perk is worth it, sometimes it isn't.",
+      "allowed_benign": 1,
+      "allowed_risky": 1,
+      "limited": 1
+    },
+    "campaign": "gatekeeper_v1",
+    "stamp_counts": {
+      "allow": 3,
+      "deny": 7,
+      "limit": 3,
+      "hold": 2
+    },
+    "consequences_seen": [
+      "c1_waypoint_ok",
+      "c1_brightbeam_quote",
+      "c1_pulse_locked",
+      "c2_hearth_early",
+      "c2_cartly_none",
+      "c2_chatter_manual",
+      "c3_vaultly_plain",
+      "c3_snapfilter_leak"
+    ]
+  }
+}
