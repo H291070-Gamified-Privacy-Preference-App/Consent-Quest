@@ -24,7 +24,7 @@ Play it: **https://&lt;your-github-user&gt;.github.io/&lt;repo&gt;/** once GitHu
 
 ## Run it locally
 
-Needs **Node.js 22.12 or newer** (the current LTS, Node 24, is best: https://nodejs.org). Check with `node --version`.
+Needs **Node.js 22.12 or newer** (the current LTS, Node 26, is best: https://nodejs.org). Check with `node --version`.
 
 ```bash
 cd web
