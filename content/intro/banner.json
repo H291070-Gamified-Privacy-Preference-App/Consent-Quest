@@ -1,0 +1,73 @@
+{
+  "description": "The fake consent banner shown before anything else (the 'plot twist'). Questoria Interactive is fictional and nothing here is enforced or collected beyond recording how the player handled the banner. Gotcha clauses are revealed in Academy chapter 4 (level4.json). A gotcha is 'accepted' if the toggle or objection it is linked to was left on, or for terms clauses, if the player agreed to the terms.",
+  "company": "Questoria Interactive Ltd.",
+  "partner_count": 847,
+  "headline": "We value your privacy",
+  "body": "Questoria Interactive and our 847 trusted partners use cookies and similar technologies to store and access information on your device, to personalise content and ads, to measure performance, and to improve our services. By clicking 'Accept all & play' or by continuing to use this site, you agree to our Terms of Service and to the processing described in our Privacy Notice. Closing this notice also counts as consent.",
+  "purposes": [
+    { "id": "p_necessary", "label": "Strictly necessary", "text": "Needed for the game to run. Always on.", "locked": true },
+    { "id": "p_ads", "label": "Personalised advertising", "text": "Build a profile of your interests from your play and show you ads based on it, here and on other sites." },
+    { "id": "p_location", "label": "Location-based features", "text": "Use your device's location to offer 'nearby' features and local offers." },
+    { "id": "p_share", "label": "Share data with partners", "text": "Share your play data with our partners so they can improve their products and offers." },
+    { "id": "p_promo", "label": "Community spotlight", "text": "Feature great players in our community showcases." }
+  ],
+  "legitimate_interest": [
+    { "id": "li_contacts", "label": "Friend discovery", "text": "Help you find friends who also play." },
+    { "id": "li_ai", "label": "Product improvement", "text": "Improve our services, including our AI features." },
+    { "id": "li_measure", "label": "Measure ad performance", "text": "Understand how our ads perform." }
+  ],
+  "terms": [
+    { "n": "1", "title": "Acceptance", "text": "These Terms of Service ('Terms') form a binding agreement between you and Questoria Interactive Ltd. ('Questoria', 'we', 'us'). By accessing or using the game, the website, or any related service (together, the 'Services'), you confirm that you have read, understood and agree to be bound by these Terms and by our Privacy Notice, which is incorporated by reference." },
+    { "n": "2", "title": "Changes to these Terms", "text": "We may change these Terms at any time. Changes take effect when posted. Your continued use of the Services after changes are posted means you accept the changed Terms. We are not required to notify you of changes, but we may choose to." },
+    { "n": "3", "title": "Eligibility", "text": "You must be old enough to form a binding contract in your country. If you use the Services on behalf of an organisation, you agree to these Terms on its behalf and confirm you have authority to do so." },
+    { "n": "4", "title": "Your account", "text": "You are responsible for all activity under your account, whether or not you authorised it. You agree to provide accurate information and to keep it up to date. We may suspend or close your account at any time, for any reason or no reason." },
+    { "n": "5", "title": "Licence to use the Services", "text": "Subject to these Terms, we grant you a limited, revocable, non-exclusive, non-transferable licence to use the Services for personal, non-commercial purposes. All rights not expressly granted are reserved by Questoria and its licensors." },
+    { "n": "6", "title": "Acceptable use", "text": "You agree not to misuse the Services, including by interfering with their operation, accessing them by automated means, reverse engineering them, or using them to harm others. We decide in our sole discretion what counts as misuse." },
+    { "n": "7", "title": "Information we collect", "text": "We collect information you give us, information about how you use the Services, and information from your device, including identifiers, settings and sensor data. Section 7.4 describes location data.", "sub": [
+      { "n": "7.4", "gotcha": "g_location", "linked_to": "p_location", "text": "Where location-based features are enabled, we may collect your device's precise location at intervals of up to every five (5) minutes, including while the Services are running in the background, and may share it with our partners, who may combine it with other data they hold about you." }
+    ] },
+    { "n": "8", "title": "Contacts and friend discovery", "text": "Where friend discovery applies, the Services may access the contacts stored on your device.", "sub": [
+      { "n": "8.2", "gotcha": "g_contacts", "linked_to": "li_contacts", "text": "Under our legitimate interest in helping you connect, we may upload your device's full address book, including the names, phone numbers and email addresses of people who do not use the Services, and may offer contact-matching to our partners." }
+    ] },
+    { "n": "9", "title": "Virtual items", "text": "Virtual items have no monetary value, cannot be exchanged for real money, and may be changed or removed at any time without compensation." },
+    { "n": "10", "title": "Product improvement", "text": "We work continuously to improve the Services, including our artificial intelligence features.", "sub": [
+      { "n": "10.3", "gotcha": "g_human_review", "linked_to": "li_ai", "text": "To improve our AI features, text chats, voice clips and other recordings made in or near the Services may be reviewed and transcribed by our staff and by human contractors working on our behalf, in any country." }
+    ] },
+    { "n": "11", "title": "Advertising", "text": "The Services may show advertising, including advertising personalised using information about you collected by us and our partners across other websites and apps." },
+    { "n": "12", "title": "Community spotlight", "text": "We love to celebrate our players.", "sub": [
+      { "n": "12.2", "gotcha": "g_likeness", "linked_to": "p_promo", "text": "Where community spotlight applies, you allow us to use your username, avatar, likeness, voice and in-game photos in our advertising and promotional materials, in any medium, worldwide, without notice or payment to you." }
+    ] },
+    { "n": "13", "title": "Third-party services", "text": "The Services may contain links to, or features from, third parties. We are not responsible for them, and your use of them is governed by their own terms." },
+    { "n": "14", "title": "Your content", "text": "You keep ownership of content you create, upload or submit ('Your Content').", "sub": [
+      { "n": "14.3", "gotcha": "g_licence", "linked_to": "terms", "text": "You grant Questoria a perpetual, irrevocable, worldwide, royalty-free, sublicensable and transferable licence to use, copy, modify, publish and commercialise Your Content, including anything you say or write in the Services, for any purpose." }
+    ] },
+    { "n": "15", "title": "Fees", "text": "Some features may require payment. Prices may change at any time. Except where required by law, all payments are non-refundable." },
+    { "n": "16", "title": "Business transfers", "text": "Questoria may reorganise, merge or be acquired.", "sub": [
+      { "n": "16.2", "gotcha": "g_sale", "linked_to": "terms", "text": "If Questoria, or any part of its business or assets, is sold, merged or transferred, your personal information may be among the assets transferred, and the new owner may use it under its own terms." }
+    ] },
+    { "n": "17", "title": "Security", "text": "We take reasonable measures to protect information, but no method of transmission or storage is completely secure. You use the Services at your own risk." },
+    { "n": "18", "title": "Retention", "text": "We keep information for as long as we need it for the purposes in these Terms.", "sub": [
+      { "n": "18.6", "gotcha": "g_retention", "linked_to": "terms", "text": "We may keep your information indefinitely, including in backups and in aggregated or 'de-identified' form, including after you delete your account or ask us to delete it." }
+    ] },
+    { "n": "19", "title": "Disclaimers", "text": "THE SERVICES ARE PROVIDED 'AS IS' WITHOUT WARRANTIES OF ANY KIND. TO THE FULLEST EXTENT PERMITTED BY LAW, QUESTORIA DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED." },
+    { "n": "20", "title": "Limitation of liability", "text": "TO THE FULLEST EXTENT PERMITTED BY LAW, QUESTORIA'S TOTAL LIABILITY TO YOU FOR ANY CLAIM IS LIMITED TO THE GREATER OF FIVE DOLLARS (USD 5) OR THE AMOUNT YOU PAID US IN THE LAST TWELVE MONTHS." },
+    { "n": "21", "title": "Disputes", "text": "Please contact us first if you have a concern.", "sub": [
+      { "n": "21.9", "gotcha": "g_arbitration", "linked_to": "terms", "text": "Any dispute will be resolved by binding individual arbitration with an arbitrator selected by Questoria. You waive any right to a jury trial and to bring or take part in a class action." }
+    ] },
+    { "n": "22", "title": "Miscellaneous", "text": "These Terms are the entire agreement between you and us. If any part is found unenforceable, the rest remains in effect. Our failure to enforce a right is not a waiver.", "sub": [
+      { "n": "22.4", "gotcha": "g_quest_service", "linked_to": "terms", "text": "By accepting these Terms you agree to perform, at Questoria's discretion, up to forty (40) hours of community quest service, which may include polishing the town fountain, untangling the festival bunting and walking the mayor's goose." }
+    ] }
+  ],
+  "gotchas": {
+    "g_location":       { "title": "Location every 5 minutes",       "explain": "Your precise location, collected even in the background, shared with partners who can combine it with what they already know about you. Location trails reveal home, work, clinics and routines." },
+    "g_contacts":       { "title": "Your whole address book",         "explain": "Uploading contacts shares data about people who never agreed to anything. It was hidden under 'legitimate interest', which is switched on unless you object." },
+    "g_human_review":   { "title": "Humans listening to recordings",  "explain": "'Product improvement' meant contractors reviewing your chats and voice clips. This really happened with smart speakers (Chapter 3)." },
+    "g_likeness":       { "title": "Your face in their ads",          "explain": "'Community spotlight' sounded nice. It meant your name, face and photos in ads, worldwide, unpaid." },
+    "g_licence":        { "title": "A forever licence to your stuff", "explain": "Perpetual, irrevocable and transferable: anything you made or said in the game could be sold or reused by anyone they license it to." },
+    "g_sale":           { "title": "Sold with the company",           "explain": "If the company is sold, your data goes with it, under the new owner's rules." },
+    "g_retention":      { "title": "Kept forever",                    "explain": "'Indefinitely', even after you delete your account. 'De-identified' data can often be re-identified." },
+    "g_arbitration":    { "title": "No going to court",               "explain": "Forced arbitration with an arbitrator they choose, and no class actions, so small harms to many people are hard to challenge." },
+    "g_quest_service":  { "title": "40 hours of walking the goose",   "explain": "A joke clause, like the real 2017 Wi-Fi terms that 22,000 people accepted (see the real-world cases)." }
+  },
+  "partners": ["AdNexa", "Beacon Metrics", "BrightPath Data", "Cobalt Reach", "DataHarbor", "Echo Signals", "Fathom Audiences", "GlimmerAds", "Helix Identity", "Insight Loop", "Juniper Graph", "Kestrel Media", "Lumen Match", "Meridian Profiles", "Northstar Segments", "Orbit Exchange", "Pinpoint Geo", "Quanta Bid", "Riverstone Data", "Signal & Co", "Tandem Track", "Umbra Analytics", "Vantage Lists", "Waveform ID", "Xylo Insights", "Yonder Reach", "Zenith Cohorts"]
+}

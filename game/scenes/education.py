@@ -65,6 +65,9 @@ class EducationScene(Scene):
     def goto(self, target):
         self.i = self.index[target] if isinstance(target, str) else target
         node = self.node = self.nodes[self.i]
+        if node["type"] == "branch":  # added for the web build's chapter 4; no banner here, so 'else'
+            self.goto(node["then"] if self.vars.get(node["if"]) else node.get("else", self.i + 1))
+            return
         self.bg = node.get("bg", self.bg)
         if "music" in node:
             audio.music(node["music"])
@@ -82,7 +85,9 @@ class EducationScene(Scene):
         elif self.mode == "reveal":
             self.say(spk, node["prompt"])
             self.detail = None
-            items = self._column([it["label"] for it in node["items"]], w=244, h=42, gap=6)
+            self.items = node.get("items") or node.get("items_empty") or [
+                {"label": "The buried clauses", "detail": "This chapter needs the opening banner from the web version."}]
+            items = self._column([it["label"] for it in self.items], w=244, h=42, gap=6)
             self.continue_btn = ui.Button((392, 222, 232, 32), "Continue", "continue")
             self.continue_btn.enabled = False
             self.buttons = ui.Buttons(items + [self.continue_btn])
@@ -164,7 +169,7 @@ class EducationScene(Scene):
                 self.advance()
                 return
             b.visited = True
-            self.detail = node["items"][b.value]
+            self.detail = self.items[b.value]
             audio.sfx("reveal")
             self.continue_btn.enabled = all(x.visited for x in self.buttons if x is not self.continue_btn)
         elif self.mode == "toggle":

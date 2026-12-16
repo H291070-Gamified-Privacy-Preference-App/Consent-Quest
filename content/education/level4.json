@@ -1,0 +1,76 @@
+{
+  "level_id": "edu_04_fine_print",
+  "title": "The Fine Print",
+  "tagline": "Remember the banner at the very start? Let's read what it said.",
+  "teaches": ["dark_patterns", "default_settings", "legitimate_interest", "buried_clauses", "consent_fatigue", "automated_consent"],
+  "start_bg": "academy",
+  "music": "school",
+  "vars": {"iq": 0},
+  "characters": {
+    "kit": {"name": "Kit", "face": "kit", "sprite": "kit", "voice": 1.0},
+    "vex": {"name": "Vex", "face": "vex", "sprite": "vex", "voice": 0.75},
+    "legal": {"name": "Questoria Legal", "face": "questoria", "sprite": "questoria", "voice": 0.6}
+  },
+  "nodes": [
+    {"type": "say", "speaker": "legal", "bg": "broker_office", "music": "shady", "text": "NOTICE TO USER. This is Questoria Interactive Ltd. You have one unread item regarding your agreement with us."},
+    {"type": "say", "speaker": "kit", "bg": "academy", "music": "school", "text": "Wait, who? Oh no. Do you remember the very first thing you did in this game? Before the title screen, before me?"},
+    {"type": "say", "speaker": "kit", "text": "A cookie banner. 'Questoria Interactive and our 847 trusted partners' wanted your consent before you could play."},
+    {"type": "branch", "if": "banner_done", "then": "has_banner", "else": "no_banner"},
+
+    {"id": "no_banner", "type": "say", "speaker": "kit", "text": "Looks like you skipped it on this device. Let's read it together anyway."},
+    {"type": "reveal", "speaker": "vex", "items_from": "banner_gotchas", "prompt": "These were buried in it. Select each one.", "next": "twist"},
+
+    {"id": "has_banner", "type": "branch", "if": "banner_accepted_all", "then": "accepted", "else": "not_all"},
+    {"id": "not_all", "type": "branch", "if": "banner_careful", "then": "careful", "else": "partial"},
+
+    {"id": "accepted", "type": "say", "speaker": "vex", "bg": "broker_office", "music": "shady", "text": "Ahh, a valued customer! You {banner_action} after just {banner_seconds} seconds. You {banner_manage}."},
+    {"type": "say", "speaker": "vex", "text": "Don't feel bad. Almost everyone does. That's why we made the button so big and blue."},
+    {"type": "reveal", "speaker": "vex", "items_from": "banner_gotchas", "prompt": "You agreed to {gotcha_count} of the {gotcha_total} clauses I buried. Select each one to see what it says.", "next": "twist"},
+
+    {"id": "partial", "type": "say", "speaker": "vex", "bg": "broker_office", "music": "shady", "text": "You {banner_action} after {banner_seconds} seconds. You switched some things off. Cute."},
+    {"type": "say", "speaker": "vex", "text": "But 'legitimate interest' stays on unless you press 'Object' on every line. And the Terms? Agreed the moment you pressed anything."},
+    {"type": "reveal", "speaker": "vex", "items_from": "banner_gotchas", "prompt": "{gotcha_count} of my {gotcha_total} buried clauses still got through. Select each one.", "next": "twist"},
+
+    {"id": "careful", "type": "say", "speaker": "kit", "text": "You {banner_action} after {banner_seconds} seconds. And you {banner_manage}. Honestly? Impressive."},
+    {"type": "say", "speaker": "kit", "text": "In one study, 98% of people missed clauses like these. You're in rare company."},
+    {"type": "reveal", "speaker": "kit", "items_from": "banner_avoided", "prompt": "Here's what you dodged: {avoided_count} of {gotcha_total} clauses. Select each one.",
+     "items_empty": [{"label": "(nothing)", "detail": "You didn't dodge anything this time."}]},
+    {"type": "branch", "if": "banner_terms_rejected", "then": "careful_terms", "else": "careful_but_terms"},
+    {"id": "careful_terms", "type": "say", "speaker": "kit", "text": "You even refused the Terms and carried on without an account. That's the only way to dodge clauses that live in the Terms themselves.", "next": "twist"},
+    {"id": "careful_but_terms", "type": "say", "speaker": "vex", "bg": "broker_office", "music": "shady", "text": "Not so fast. Rejecting cookies doesn't touch the Terms of Service. Those you accepted just by carrying on."},
+    {"type": "reveal", "speaker": "vex", "items_from": "banner_gotchas", "prompt": "These {gotcha_count} clauses were in the Terms you still agreed to. Select each one.", "next": "twist"},
+
+    {"id": "twist", "type": "say", "speaker": "kit", "bg": "academy", "music": "school", "text": "Okay, deep breath. Questoria isn't real. Nothing on that banner did anything, and none of it went to any 'partners'."},
+    {"type": "say", "speaker": "kit", "text": "The only real thing was a note of what you clicked, kept in this browser. It goes to the research team only if you said yes on the plain research consent screen."},
+    {"type": "say", "speaker": "vex", "bg": "broker_office", "music": "shady", "text": "But banners like mine ARE real. Every trick I used is out there right now."},
+    {"type": "reveal", "speaker": "vex", "prompt": "My favourite tricks. Select each one.", "items": [
+      {"label": "Big 'Accept', tiny 'Reject'", "detail": "'Accept all' was a big blue button. 'Reject all' was small grey text in the corner of a second screen. Saying yes took one click; saying no took two and some searching."},
+      {"label": "Pre-ticked boxes", "detail": "Every purpose was already switched on. 'Save my choices' saved MY choices unless you unticked them one by one."},
+      {"label": "'Legitimate interest'", "detail": "A second list, on by default, where you have to press 'Object' on each line. Many people never find this tab."},
+      {"label": "Closing = yes", "detail": "The X looked like 'not now'. The small print said closing the banner counts as consent."},
+      {"label": "847 partners", "detail": "Nobody can check 847 companies. A huge list feels like transparency but works like a wall."},
+      {"label": "22 sections of Terms", "detail": "The bad parts were in sections 7.4, 8.2, 10.3, 12.2, 14.3, 16.2, 18.6, 21.9 and 22.4, between pages of boring text."}
+    ]},
+    {"type": "say", "speaker": "kit", "bg": "academy", "music": "school", "text": "And clauses like those aren't made up either. These really happened."},
+    {"type": "reveal", "speaker": "kit", "prompt": "Real cases. Select each one.", "items": [
+      {"label": "Free wifi, 1,000 hours of chores", "detail": "2017: wifi company Purple hid a 'community service' clause in its terms for two weeks: cleaning festival toilets, hugging stray cats. About 22,000 people agreed. One person spotted it."},
+      {"label": "Your first-born child", "detail": "Researchers Obar and Oeldorf-Hirsch built a fake social network. 74% skipped the privacy policy, readers spent about 73 seconds on it, and 98% missed clauses about giving up their first-born child."},
+      {"label": "$1,000 for reading the EULA", "detail": "2005: PC Pitstop hid a cash prize in its licence agreement. It took five months and over 3,000 sales before anyone claimed it."},
+      {"label": "The flashlight that tracked you", "detail": "2013: the 'Brightest Flashlight Free' app sent users' precise location and device ID to ad networks. The US FTC settled with its maker. Sound familiar? (Chapter 1.)"},
+      {"label": "Your car told your insurer", "detail": "GM's free 'Smart Driver' feature collected location and driving data that reached brokers used by insurers. In January 2026 the FTC banned GM from sharing it with consumer reporting agencies for five years."},
+      {"label": "76 working days a year", "detail": "Carnegie Mellon researchers estimated that reading every privacy policy you meet in a year would take about 76 eight-hour working days."}
+    ]},
+    {"type": "choice", "speaker": "kit", "prompt": "Quick check. A banner says: 'We use your contacts based on our legitimate interest.' What does that mean for you?", "options": [
+      {"text": "It's off unless I say yes", "feedback": "That's how consent works. Legitimate interest is the opposite: it's on until you object."},
+      {"text": "It's on unless I find it and object", "set": {"iq": 1}, "feedback": "Right. Look for an 'Object' button, often on a separate tab."},
+      {"text": "It's not allowed", "feedback": "It can be allowed, but companies have to weigh it against your interests, and you can object."}
+    ]},
+    {"type": "choice", "speaker": "kit", "prompt": "Nobody has 76 spare days a year. What's the most realistic way to protect yourself?", "options": [
+      {"text": "Read every policy word for word", "feedback": "Admirable, but not realistic. That's the whole problem."},
+      {"text": "Just close the banner", "feedback": "Careful! On Questoria's banner, closing counted as consent."},
+      {"text": "Know my own lines, and let a tool answer banners for me", "set": {"iq": 1}, "feedback": "Yes. That's what this game is for: your stamps in 'Work a shift' become a privacy profile that tools like CookieBlock can use to answer banners for you."}
+    ]},
+    {"type": "lesson", "title": "Chapter complete: The Fine Print", "body": "Privacy IQ: {iq} / 2\n\nDEFAULTS - pre-ticked boxes and 'legitimate interest' are ON until you act\nASYMMETRY - 'Accept' is one big click, 'Reject' is hidden\nCLOSING ISN'T NO - the X can count as yes\nBURIED CLAUSES - the worst parts hide deep in long terms\nTHE TIME PROBLEM - reading everything would take ~76 work days a year\nLET TOOLS HELP - know your lines once, and let software say them for you\n\nNext: play 'Work a shift' to build the profile that could do that for you."},
+    {"type": "end"}
+  ]
+}

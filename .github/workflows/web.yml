@@ -1,0 +1,99 @@
+name: Web
+
+# CI/CD for the browser version (web/).
+#
+#   1. test    build, a bot plays every mode and both ways of answering the opening banner
+#              in headless Chrome, and every saved document is checked with contract/validate.py
+#   2. deploy  (pushes to main only) publish web/dist to GitHub Pages
+#
+# Online data collection is switched on at build time by two repository variables
+# (Settings > Secrets and variables > Actions > Variables):
+#   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY   (see web/supabase/SETUP.md)
+# Without them the published game still works and keeps everything in the player's browser.
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "content/**", "contract/**", "assets/**", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["web/**", "content/**", "contract/**", "assets/**", ".github/workflows/web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (bot plays every mode)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build          # type-check + build
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install the bot and the validator
+        run: |
+          pip install playwright -r ../contract/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Bot plays every mode
+        run: |
+          python tools/autoplay.py shift --nights walk --shots shots --out test-output
+          python tools/autoplay.py shift --nights skip --seed 2 --out test-output
+          python tools/autoplay.py calibrate --out test-output
+          for c in 1 2 3; do python tools/autoplay.py education --chapter level$c.json --out test-output; done
+          python tools/autoplay.py education --chapter level4.json --banner accept --out test-output/accept
+          python tools/autoplay.py education --chapter level4.json --banner reject --seed 3 --out test-output/reject
+          python tools/autoplay.py education --chapter level4.json --banner custom --seed 5 --out test-output/custom
+      - name: Validate every saved document against the contract
+        run: python ../contract/validate.py test-output/*/observations.jsonl test-output/*/profile.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-test-output
+          path: |
+            web/shots
+            web/test-output
+
+  deploy:
+    name: Publish to GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

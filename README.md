@@ -1,4 +1,11 @@
-# Consent Quest — pygame prototype (v0.2)
+# Consent Quest
+
+> **New: the web version lives in [`web/`](web/README.md)** (v0.3). It plays in any browser, shares this repo's
+> `content/`, `contract/` and `assets/`, writes identical contract documents, and adds the opening consent banner,
+> chapter 4 (The Fine Print), settings, skip-the-night, the in-game phone, reset, and optional online data collection.
+> This pygame version is kept as the v0.2 reference and still runs (it now tolerates chapter 4, without the banner).
+
+## Consent Quest — pygame prototype (v0.2)
 
 A pixel-art game with three modes:
 

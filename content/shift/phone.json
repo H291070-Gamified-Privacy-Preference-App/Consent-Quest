@@ -1,0 +1,53 @@
+{
+  "description": "In-game phone for the Gatekeeper. Every line said by 'phone' in a consequence is copied to Messages automatically. The entries below add calls, photos and app notifications. No-nudge rule: anything added for one branch of a request has a counterpart on the other branch (gain and cost on both sides), and nothing here changes what the player can do.",
+  "apps": [
+    { "id": "messages",    "label": "Messages",    "color": [90, 170, 255] },
+    { "id": "calls",       "label": "Calls",       "color": [90, 220, 120] },
+    { "id": "photos",      "label": "Photos",      "color": [255, 150, 40] },
+    { "id": "permissions", "label": "Data Gate",   "color": [255, 230, 70] },
+    { "id": "flashlight",  "label": "BrightBeam",  "color": [240, 240, 200], "needs_request": "d1_brightbeam" },
+    { "id": "settings",    "label": "Settings",    "color": [150, 150, 160] }
+  ],
+  "on_consequence": {
+    "c1_pulse_ad":        [{ "app": "calls", "from": "Stride Sportswear", "text": "Missed call. Voicemail: 'Training for a 10K? We've got shoes for your pace!'" }],
+    "c1_pulse_locked":    [{ "app": "messages", "from": "Pulse", "text": "Weekly summary: 3 runs logged. Coaching is locked." }],
+    "c1_brightbeam_quote":[{ "app": "calls", "from": "InsureQuick", "text": "Missed call. Voicemail: 'Let's talk about your new night-time driving rate.'" }],
+    "c1_brightbeam_fine": [{ "app": "messages", "from": "BrightBeam", "text": "Ad: Try BrightBeam Pro! Brighter. Bolder. Fewer pop-ups." }],
+    "c2_cartly_mail":     [{ "app": "calls", "from": "SnackFin Loans", "text": "Missed call. Voicemail: 'You've been pre-approved, snack lover!'" }],
+    "c2_cartly_none":     [{ "app": "messages", "from": "Cartly", "text": "Receipt: 23.40 paid. No cashback on this order." }],
+    "c3_vaultly_mail":    [{ "app": "calls", "from": "Unknown number", "text": "Missed call. Voicemail: 'Hi! I'm calling about one of your partner offers...'" }],
+    "c3_vaultly_plain":   [{ "app": "messages", "from": "Vaultly", "text": "Statement ready. No partner offers." }],
+    "c3_medibook_poster": [{ "app": "messages", "from": "MediBook", "text": "Thank you for taking part in the early-diabetes study. Results are on the clinic notice board." }],
+    "c3_snapfilter_leak": [{ "app": "messages", "from": "SnapFilter", "text": "Security notice: a partner had a data incident. Your selfies may have been affected." }],
+    "c3_snapfilter_basic":[{ "app": "messages", "from": "SnapFilter", "text": "Unlock Premium filters by sharing your photos with our AI partner!" }]
+  },
+  "on_stamp": {
+    "d3_medibook": {
+      "deny": [{ "app": "messages", "from": "MediBook", "text": "Appointment booked. Your records stay with your clinic." }],
+      "hold": [{ "app": "messages", "from": "MediBook", "text": "Appointment booked. Your records stay with your clinic." }]
+    }
+  },
+  "on_night_choice": {
+    "n1_juno_location": {
+      "a": [{ "app": "messages", "from": "Juno", "text": "I can see you're home safe. Night!" }],
+      "b": [{ "app": "messages", "from": "Juno", "text": "I can see you're home safe. (Your location stays on until you turn it off.)" }],
+      "rejected_all": [{ "app": "messages", "from": "Juno", "text": "Text me when you're home!" }],
+      "unsure": [{ "app": "messages", "from": "Juno", "text": "Text me when you're home!" }]
+    },
+    "n2_wifi": {
+      "a": [{ "app": "messages", "from": "Chatter", "text": "You checked in at Byte Cafe. Your friends can see it." }],
+      "b": [{ "app": "messages", "from": "Byte Cafe", "text": "Welcome to Byte Cafe wifi! Here's 10% off your next coffee." }]
+    },
+    "n3_photo": {
+      "a": [{ "app": "photos", "from": "Festival", "text": "PUBLIC - on the festival wall and in next year's ads" }],
+      "b": [{ "app": "photos", "from": "Festival", "text": "FRIENDS ONLY - shared with Juno and Mo" }],
+      "rejected_all": [{ "app": "photos", "from": "Festival", "text": "DELETED - nobody has it" }],
+      "unsure": [{ "app": "photos", "from": "Festival", "text": "DRAFT - not shared yet" }]
+    },
+    "n3_reminders": {
+      "a": [{ "app": "messages", "from": "Clinic", "text": "Reminder: check-up on Friday at 10:00." }],
+      "b": [{ "app": "messages", "from": "Clinic", "text": "Reminder: check-up on Friday at 10:00." },
+            { "app": "messages", "from": "HealthPlus (partner)", "text": "Tips for people managing their blood sugar! Tap for offers." }]
+    }
+  }
+}

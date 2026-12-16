@@ -1,0 +1,15 @@
+{
+  "description": "The REAL research consent screen, shown once after the opening banner when online collection is turned on (VITE_SUPABASE_URL is set). Edit the wording to match your approved ethics application before collecting data. Fields in [brackets] must be filled in.",
+  "title": "Research consent (this one is real)",
+  "intro": "The banner you just saw was part of the game. This screen is not. Consent Quest is a final-year project at the National University of Singapore, and we would like to use your play data for research.",
+  "sections": [
+    ["What we collect", "Your in-game choices and how long you took, which chapters you finish, how you handled the opening banner, and a random player ID made by this browser. We do not ask for your name or email, and we do not store your IP address with your answers."],
+    ["Why", "To study how people decide about their personal data, and to train and test a model that turns those decisions into a privacy profile."],
+    ["Who sees it", "The project team ([names]) and our supervisor. Results are only published as totals."],
+    ["How long", "We keep it until [date / end of project], then delete it."],
+    ["Your choice", "Saying no changes nothing in the game. You can change your mind, or delete what you shared, any time in Settings."],
+    ["Contact", "[email address]"]
+  ],
+  "yes": "Yes, share my anonymous play data",
+  "no": "No, keep everything on this device"
+}
